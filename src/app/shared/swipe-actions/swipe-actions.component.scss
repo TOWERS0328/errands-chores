@@ -10,6 +10,7 @@
     display: flex;
     border-radius: var(--radius-xl);
     overflow: hidden;
+    visibility: hidden;
 
     .action {
       flex: 1;
@@ -38,10 +39,12 @@
     }
   }
 
+  :host(.is-swiping) & .swipe-actions-bg {
+    visibility: visible;
+  }
+
   .swipe-content {
     position: relative;
-    background: var(--app-card-bg);
-    border: 1px solid var(--app-border);
     border-radius: var(--radius-xl);
     transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }

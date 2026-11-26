@@ -31,27 +31,6 @@ interface TaskAlert {
   overdue: boolean;
 }
 
-interface LandscapeScene {
-  skyTop: string;
-  skyBottom: string;
-  groundTop: string;
-  groundBottom: string;
-  hill1Top: string;
-  hill1Bottom: string;
-  hill2Top: string;
-  hill2Bottom: string;
-  sunX: number;
-  sunY: number;
-  sunColor: string;
-  moonX: number;
-  moonY: number;
-  cloudColor: string;
-  showSun: boolean;
-  showMoon: boolean;
-  showStars: boolean;
-  showClouds: boolean;
-}
-
 @Component({
   selector: 'app-home',
   templateUrl: './home.page.html',
@@ -94,10 +73,11 @@ export class HomePage implements OnInit {
   private dismissedSubject = new BehaviorSubject<string[]>(this.loadDismissed());
   alerts$!: Observable<TaskAlert[]>;
 
-  landscape!: LandscapeScene;
+  /** La ayuda de deslizar se muestra hasta que el usuario hace su primer gesto. */
+  private readonly SWIPE_HINT_KEY = 'swipe_hint_seen';
+  showSwipeHint = !localStorage.getItem(this.SWIPE_HINT_KEY);
 
   ngOnInit() {
-    this.buildLandscape();
     this.initializeObservables();
     this.taskService.loadTasks().finally(() => { this.isLoading = false; });
   }
@@ -154,59 +134,12 @@ export class HomePage implements OnInit {
     return this.language.translate('home.greeting.evening');
   }
 
-  buildLandscape() {
-    const h = new Date().getHours();
-
-    if (h >= 5 && h < 12) {
-      this.landscape = {
-        skyTop: '#FF6B9D', skyBottom: '#FFB347',
-        groundTop: '#C84B8A', groundBottom: '#8B2252',
-        hill1Top: '#9B2D6E', hill1Bottom: '#6B1444',
-        hill2Top: '#B8407E', hill2Bottom: '#7A2050',
-        sunX: 60, sunY: 55, sunColor: '#FFE566',
-        moonX: 0, moonY: 0, cloudColor: '#FFD4E8',
-        showSun: true, showMoon: false, showStars: false, showClouds: true
-      };
-    } else if (h >= 12 && h < 17) {
-      this.landscape = {
-        skyTop: '#4FC3F7', skyBottom: '#81E2C8',
-        groundTop: '#2ECC71', groundBottom: '#1A8A4A',
-        hill1Top: '#27AE60', hill1Bottom: '#145A32',
-        hill2Top: '#52BE80', hill2Bottom: '#1E8449',
-        sunX: 290, sunY: 30, sunColor: '#FFEC3D',
-        moonX: 0, moonY: 0, cloudColor: '#FFFFFF',
-        showSun: true, showMoon: false, showStars: false, showClouds: true
-      };
-    } else if (h >= 17 && h < 20) {
-      this.landscape = {
-        skyTop: '#8E44AD', skyBottom: '#E67E22',
-        groundTop: '#6C3483', groundBottom: '#4A235A',
-        hill1Top: '#5B2C6F', hill1Bottom: '#3B1A47',
-        hill2Top: '#7D3C98', hill2Bottom: '#4A235A',
-        sunX: 300, sunY: 75, sunColor: '#FF8C00',
-        moonX: 0, moonY: 0, cloudColor: '#F0A0C0',
-        showSun: true, showMoon: false, showStars: false, showClouds: true
-      };
-    } else {
-      this.landscape = {
-        skyTop: '#1A0533', skyBottom: '#2C1654',
-        groundTop: '#2C0F5A', groundBottom: '#1A0533',
-        hill1Top: '#3D1478', hill1Bottom: '#1F0A3D',
-        hill2Top: '#4A1980', hill2Bottom: '#280D50',
-        sunX: 0, sunY: 0, sunColor: 'transparent',
-        moonX: 70, moonY: 30, cloudColor: 'transparent',
-        showSun: false, showMoon: true, showStars: true, showClouds: false
-      };
-    }
-  }
-
   setFilter(filter: FilterType) {
     this.currentFilterSubject.next(filter);
   }
 
   async refreshTasks(event: CustomEvent) {
     this.currentDate = new Date();
-    this.buildLandscape();
     await this.taskService.loadTasks();
     (event.target as HTMLIonRefresherElement).complete();
   }
@@ -252,15 +185,24 @@ export class HomePage implements OnInit {
   // ========== ACCIONES ==========
 
   async markAsDone(taskId: string) {
+    this.markSwipeHintSeen();
     await this.taskActions.complete(taskId);
   }
 
   async snoozeTask(taskId: string) {
+    this.markSwipeHintSeen();
     await this.taskActions.postpone(taskId);
   }
 
   async removeTask(taskId: string) {
+    this.markSwipeHintSeen();
     await this.taskActions.delete(taskId);
+  }
+
+  private markSwipeHintSeen() {
+    if (!this.showSwipeHint) return;
+    this.showSwipeHint = false;
+    localStorage.setItem(this.SWIPE_HINT_KEY, '1');
   }
 
   async openCreateTask(task?: Task) {

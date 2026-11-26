@@ -401,7 +401,7 @@ export class CalendarPage implements OnInit, OnDestroy {
             <p class="task-desc" *ngIf="task.description">{{ task.description }}</p>
 
             <div class="task-meta">
-              <span class="priority-badge" [style.background]="getPriorityColor(task.priority)">
+              <span class="priority-badge">
                 {{ 'priority.' + task.priority | translate }}
               </span>
               <span class="status-badge" *ngIf="task.status === 'completed'">
@@ -460,24 +460,21 @@ export class CalendarPage implements OnInit, OnDestroy {
     }
 
     .task-block {
-      background: var(--app-surface);
-      border-radius: 16px;
+      background: var(--app-card-bg);
+      border: 1px solid var(--app-border);
+      border-radius: var(--radius-xl);
       padding: 16px;
       margin-bottom: 12px;
       position: relative;
-      border-left: 4px solid var(--priority-color);
-      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
       cursor: pointer;
 
       &:active {
         transform: scale(0.98);
-        box-shadow: 0 4px 16px rgba(0,0,0,0.12);
       }
 
       &.completed {
         opacity: 0.7;
-        border-left-color: #10B981;
 
         .task-title {
           text-decoration: line-through;
@@ -488,13 +485,14 @@ export class CalendarPage implements OnInit, OnDestroy {
         position: absolute;
         top: -10px;
         right: 16px;
-        background: var(--priority-color);
-        color: white;
+        background: var(--app-surface-elevated);
+        border: 1px solid var(--app-border);
+        color: var(--app-text);
         padding: 4px 12px;
-        border-radius: 20px;
+        border-radius: var(--radius-pill);
         font-size: 12px;
-        font-weight: 700;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
       }
 
       .task-content {
@@ -522,12 +520,11 @@ export class CalendarPage implements OnInit, OnDestroy {
 
           .priority-badge {
             padding: 4px 10px;
-            border-radius: 12px;
+            border-radius: var(--radius-pill);
             font-size: 11px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: white;
+            font-weight: 600;
+            background: color-mix(in srgb, var(--priority-color) 16%, transparent);
+            color: var(--priority-color);
           }
 
           .status-badge {

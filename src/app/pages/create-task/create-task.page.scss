@@ -463,7 +463,7 @@
   --background: var(--app-primary);
   --background-activated: var(--app-primary-shade);
   --background-hover: var(--app-primary-tint);
-  --box-shadow: 0 8px 24px rgba(var(--app-primary-rgb), 0.3);
+  --box-shadow: none;
   height: 56px;
   font-size: var(--text-base);
   font-weight: 600;
@@ -476,7 +476,6 @@
   }
 
   &:active {
-    --box-shadow: 0 4px 12px rgba(var(--app-primary-rgb), 0.2);
     transform: scale(0.98);
   }
 

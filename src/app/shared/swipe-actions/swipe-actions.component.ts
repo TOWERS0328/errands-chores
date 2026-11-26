@@ -27,6 +27,9 @@ export class SwipeActionsComponent {
   /** Deja el scroll vertical al navegador; el gesto horizontal lo manejamos nosotros. */
   @HostBinding('style.touch-action') touchAction = 'pan-y';
   @HostBinding('style.display') display = 'block';
+  /** Las acciones de color solo se pintan mientras la tarjeta se mueve (no asoman por las esquinas). */
+  @HostBinding('class.is-swiping') swiping = false;
+  private hideActionsTimer?: ReturnType<typeof setTimeout>;
 
   private readonly COMPLETE_AT = 100;
   private readonly POSTPONE_AT = -100;
@@ -65,6 +68,8 @@ export class SwipeActionsComponent {
         return;
       }
       this.dragging = true;
+      clearTimeout(this.hideActionsTimer);
+      this.swiping = true;
       (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
       this.content.nativeElement.style.transition = 'none';
     }
@@ -120,6 +125,9 @@ export class SwipeActionsComponent {
     el.style.transition = '';
     el.style.transform = 'translateX(0)';
     this.diff = 0;
+    // Esperar a que la tarjeta termine de volver antes de ocultar las acciones
+    clearTimeout(this.hideActionsTimer);
+    this.hideActionsTimer = setTimeout(() => { this.swiping = false; }, 300);
   }
 
   onComplete() {

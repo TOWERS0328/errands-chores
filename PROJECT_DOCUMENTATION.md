@@ -83,6 +83,7 @@ ngsw-config.json                Caché del service worker
 | Hora predeterminada | localStorage | `default_task_time` |
 | Notificaciones activadas / ya preguntado | localStorage | `notifications_enabled`, `notifications_asked` |
 | Avisos descartados | localStorage | `dismissed_alerts` |
+| Ayuda de deslizar ya vista | localStorage | `swipe_hint_seen` |
 
 `main.ts` migra las claves `CapacitorStorage.*` de la versión anterior, así quien ya usaba la app conserva su tema y no vuelve a ver el onboarding.
 

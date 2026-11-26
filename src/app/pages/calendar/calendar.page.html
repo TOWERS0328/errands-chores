@@ -117,7 +117,7 @@
             <p class="item-desc" *ngIf="task.description">{{ task.description }}</p>
           </div>
 
-          <div class="item-priority" [style.background]="getPriorityColor(task.priority)">
+          <div class="item-priority">
             {{ 'priority.' + task.priority | translate }}
           </div>
         </div>
@@ -159,14 +159,13 @@
       <!-- Lista de tareas del día (swipeable) -->
       <div class="agenda-list" *ngIf="agendaTasks.length > 0">
         <app-swipe-actions
-          *ngFor="let task of agendaTasks; let last = last; trackBy: trackById"
+          *ngFor="let task of agendaTasks; trackBy: trackById"
           (swipeComplete)="completeTask(task.id)"
           (swipePostpone)="postponeTask(task.id)"
           (swipeDelete)="deleteTask(task.id)">
 
           <app-task-card
             [task]="task"
-            [showSwipeHint]="last"
             (tap)="openCreateTask(task)">
           </app-task-card>
 

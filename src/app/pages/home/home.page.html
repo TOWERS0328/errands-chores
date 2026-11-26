@@ -2,77 +2,10 @@
 <ion-header class="ion-no-border flat-header">
   <ion-toolbar>
 
-    <!-- PAISAJE DE FONDO -->
-    <div class="landscape-banner">
-      <svg class="landscape-svg" viewBox="0 0 360 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
-        <defs>
-          <linearGradient [id]="'skyGrad'" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" [attr.stop-color]="landscape.skyTop"/>
-            <stop offset="100%" [attr.stop-color]="landscape.skyBottom"/>
-          </linearGradient>
-          <linearGradient [id]="'hill1Grad'" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" [attr.stop-color]="landscape.hill1Top"/>
-            <stop offset="100%" [attr.stop-color]="landscape.hill1Bottom"/>
-          </linearGradient>
-        </defs>
-
-        <!-- SKY -->
-        <rect width="360" height="120" fill="url(#skyGrad)"/>
-
-        <!-- ESTRELLAS -->
-        <g *ngIf="landscape.showStars" class="stars-group">
-          <circle cx="40" cy="15" r="1.2" fill="white" opacity="0.8"/>
-          <circle cx="90" cy="8" r="1" fill="white" opacity="0.7"/>
-          <circle cx="150" cy="18" r="1.4" fill="white" opacity="0.9"/>
-          <circle cx="210" cy="10" r="1" fill="white" opacity="0.6"/>
-          <circle cx="270" cy="20" r="1.2" fill="white" opacity="0.8"/>
-          <circle cx="320" cy="12" r="1" fill="white" opacity="0.7"/>
-          <circle cx="60" cy="30" r="0.8" fill="white" opacity="0.5"/>
-          <circle cx="190" cy="28" r="1" fill="white" opacity="0.6"/>
-          <circle cx="340" cy="25" r="1.2" fill="white" opacity="0.8"/>
-        </g>
-
-        <!-- SOL -->
-        <g *ngIf="landscape.showSun" [attr.transform]="'translate(' + landscape.sunX + ',' + landscape.sunY + ')'">
-          <circle r="18" [attr.fill]="landscape.sunColor" opacity="0.25"/>
-          <circle r="13" [attr.fill]="landscape.sunColor" opacity="0.4"/>
-          <circle r="9" [attr.fill]="landscape.sunColor"/>
-        </g>
-
-        <!-- LUNA -->
-        <g *ngIf="landscape.showMoon" [attr.transform]="'translate(' + landscape.moonX + ',' + landscape.moonY + ')'">
-          <circle r="14" fill="white" opacity="0.15"/>
-          <circle r="10" fill="#E8D5FF"/>
-          <circle [attr.cx]="4" cy="-3" r="9" [attr.fill]="landscape.skyTop"/>
-        </g>
-
-        <!-- NUBES -->
-        <g *ngIf="landscape.showClouds" [attr.fill]="landscape.cloudColor" opacity="0.85">
-          <ellipse cx="80" cy="38" rx="28" ry="12"/>
-          <ellipse cx="100" cy="32" rx="20" ry="10"/>
-          <ellipse cx="60" cy="35" rx="18" ry="9"/>
-          <ellipse cx="270" cy="45" rx="24" ry="10"/>
-          <ellipse cx="288" cy="40" rx="16" ry="8"/>
-        </g>
-
-        <!-- MONTAÑA FONDO -->
-        <path [attr.fill]="landscape.hill2Top" opacity="0.7"
-          d="M0,85 Q40,45 80,70 Q120,50 160,72 Q200,48 240,68 Q280,44 320,65 Q340,55 360,60 L360,120 L0,120 Z"/>
-
-        <!-- MONTAÑA FRENTE -->
-        <path [attr.fill]="'url(#hill1Grad)'"
-          d="M0,100 Q30,65 70,85 Q110,58 150,80 Q190,55 230,78 Q270,60 310,82 Q335,70 360,75 L360,120 L0,120 Z"/>
-
-        <!-- SUELO -->
-        <rect y="108" width="360" height="12" [attr.fill]="landscape.groundTop"/>
-      </svg>
-    </div>
-
-    <!-- TEXTO SOBRE EL PAISAJE -->
     <div class="header-content">
       <div class="header-top-row">
         <div class="header-text">
-          <h1 class="greeting">{{ greeting }},</h1>
+          <h1 class="greeting">{{ greeting }}</h1>
           <p class="date">{{ currentDate | localDate:'dayLong' }}</p>
         </div>
 
@@ -103,7 +36,7 @@
       (click)="setFilter(filter.id)">
       <ion-icon [name]="filter.icon" class="filter-icon"></ion-icon>
       <span class="filter-label">{{ 'home.filters.' + filter.id | translate }}</span>
-      <span class="filter-count" *ngIf="filter.id === 'all' && (pendingCount$ | async) as count">({{ count }})</span>
+      <span class="filter-count" *ngIf="filter.id === 'all' && (pendingCount$ | async) as count">{{ count }}</span>
     </button>
   </div>
 </ion-header>
@@ -166,11 +99,11 @@
 
       <ng-container *ngIf="tasks.length > 0">
         <app-swipe-actions
-          *ngFor="let task of tasks; let last = last; trackBy: trackById"
+          *ngFor="let task of tasks; let first = first; trackBy: trackById"
           (swipeComplete)="markAsDone(task.id)"
           (swipePostpone)="snoozeTask(task.id)"
           (swipeDelete)="removeTask(task.id)">
-          <app-task-card [task]="task" [showSwipeHint]="last" (tap)="openCreateTask(task)"></app-task-card>
+          <app-task-card [task]="task" [showSwipeHint]="showSwipeHint && first" (tap)="openCreateTask(task)"></app-task-card>
         </app-swipe-actions>
       </ng-container>
 

@@ -3,6 +3,7 @@ import { provideRouter } from '@angular/router';
 import { provideServiceWorker } from '@angular/service-worker';
 import { provideIonicAngular } from '@ionic/angular/standalone';
 import { Storage } from '@ionic/storage-angular';
+import { registerAppIcons } from '../app-icons';
 
 /** Storage en memoria que reemplaza IndexedDB en las pruebas. */
 export class FakeStorage {
@@ -14,6 +15,8 @@ export class FakeStorage {
 }
 
 export function testProviders(): (Provider | EnvironmentProviders)[] {
+  // Los íconos se registran en AppComponent; en las pruebas cada componente se monta solo
+  registerAppIcons();
   return [
     provideIonicAngular(),
     provideRouter([]),

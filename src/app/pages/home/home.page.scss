@@ -3,7 +3,9 @@
    ========================================== */
 .flat-header {
   --background: transparent;
-  background: transparent;
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgba(var(--app-primary-rgb), 0.22) 0%, rgba(var(--app-primary-rgb), 0) 60%),
+    var(--app-bg);
   padding: 0;
   border-bottom: 1px solid var(--app-border);
   transition: border-color 0.4s ease;
@@ -36,19 +38,17 @@
     .greeting {
       font-size: var(--text-2xl);
       font-weight: 700;
-      color: #FFFFFF;
+      color: var(--app-text);
       margin: 0 0 4px 0;
       letter-spacing: -0.02em;
       line-height: 1.2;
-      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.3);
     }
 
     .date {
       font-size: var(--text-base);
       font-weight: 500;
-      color: rgba(255, 255, 255, 0.85);
+      color: var(--app-text-secondary);
       margin: 0;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
     }
   }
 
@@ -85,9 +85,9 @@
         background: var(--app-primary);
         color: #FFFFFF;
         border-color: var(--app-primary);
-        box-shadow: 0 4px 12px rgba(var(--app-primary-rgb), 0.3);
 
         .filter-icon { color: #FFFFFF; }
+        .filter-count { background: rgba(255, 255, 255, 0.22); color: #FFFFFF; }
       }
 
       .filter-icon {
@@ -99,44 +99,20 @@
       .filter-label { line-height: 1; }
 
       .filter-count {
-        font-size: var(--text-xs);
-        opacity: 0.8;
+        min-width: 18px;
+        height: 18px;
+        padding: 0 5px;
+        border-radius: var(--radius-pill);
+        background: var(--app-surface);
+        font-size: 11px;
         font-weight: 600;
+        line-height: 18px;
+        text-align: center;
+        font-variant-numeric: tabular-nums;
       }
     }
   }
 }
-
-/* ==========================================
-   LANDSCAPE BANNER
-   ========================================== */
-.landscape-banner {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 0;
-  overflow: hidden;
-
-  .landscape-svg {
-    width: 100%;
-    height: 100%;
-    display: block;
-  }
-}
-
-@keyframes twinkle {
-  from { opacity: 0.4; }
-  to { opacity: 1; }
-}
-
-.stars-group circle {
-  animation: twinkle 2s ease-in-out infinite alternate;
-}
-
-.stars-group circle:nth-child(odd) { animation-delay: 0.5s; }
-.stars-group circle:nth-child(3n) { animation-delay: 1s; }
 
 /* ==========================================
    NOTIFICATION BUTTON
@@ -146,8 +122,8 @@
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  border: none;
-  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid var(--app-border);
+  background: var(--app-surface-elevated);
 
   display: flex;
   align-items: center;
@@ -158,12 +134,12 @@
 
   ion-icon {
     font-size: 22px;
-    color: #FFFFFF;
+    color: var(--app-text);
     transition: color 0.2s ease;
   }
 
   &.active, &:active {
-    background: rgba(255, 255, 255, 0.35);
+    background: var(--app-surface);
     transform: scale(0.93);
   }
 
@@ -182,7 +158,8 @@
     align-items: center;
     justify-content: center;
     padding: 0 4px;
-    border: 2px solid transparent;
+    border: 2px solid var(--app-bg);
+    font-variant-numeric: tabular-nums;
   }
 }
 
@@ -211,14 +188,16 @@
   height: 100%;
   background: var(--app-surface);
   z-index: 201;
-  box-shadow: -8px 0 32px rgba(0, 0, 0, 0.15);
   transform: translateX(100%);
-  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.35s ease;
   display: flex;
   flex-direction: column;
   padding-top: env(safe-area-inset-top);
 
-  &.open { transform: translateX(0); }
+  &.open {
+    transform: translateX(0);
+    box-shadow: -8px 0 32px rgba(0, 0, 0, 0.15);
+  }
 
   .notif-panel-header {
     display: flex;

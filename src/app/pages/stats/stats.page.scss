@@ -259,7 +259,7 @@
       color: var(--app-primary);
       background: var(--app-primary-light);
       padding: 4px 12px;
-      border-radius: 20px;
+      border-radius: var(--radius-xl);
       animation: badgePop 0.3s ease;
     }
   }
@@ -297,7 +297,7 @@
     flex: 1;
     cursor: pointer;
     padding: 8px 4px;
-    border-radius: 12px;
+    border-radius: var(--radius-md);
     transition: all 0.25s ease;
     position: relative;
 
@@ -308,7 +308,6 @@
     &.active {
       .bar-wrapper .bar {
         filter: brightness(1.1);
-        box-shadow: 0 4px 16px rgba(var(--app-primary-rgb), 0.3);
       }
     }
 
@@ -325,7 +324,7 @@
       background: var(--app-text);
       color: var(--app-bg);
       padding: 6px 12px;
-      border-radius: 10px;
+      border-radius: var(--radius-md);
       font-size: 12px;
       font-weight: 700;
       display: flex;
@@ -511,7 +510,7 @@
       padding: 6px 14px;
       background: linear-gradient(135deg, #FF6B35 0%, #FF9500 100%);
       color: white;
-      border-radius: 20px;
+      border-radius: var(--radius-xl);
       font-size: 13px;
       font-weight: 700;
       animation: badgeGlow 2s ease-in-out infinite;
@@ -557,7 +556,7 @@
   cursor: pointer;
   padding: 4px;
   margin: -4px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   transition: all 0.25s ease;
 
   &:active {
@@ -574,7 +573,7 @@
     .cat-icon-wrapper {
       width: 36px;
       height: 36px;
-      border-radius: 10px;
+      border-radius: var(--radius-md);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -652,7 +651,7 @@
       align-items: center;
       gap: 6px;
       padding: 16px 8px;
-      border-radius: 16px;
+      border-radius: var(--radius-lg);
       background: var(--app-surface-elevated);
       border: 2px solid transparent;
       transition: all 0.3s ease;

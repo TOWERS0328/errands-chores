@@ -61,7 +61,7 @@
         --placeholder-color: var(--app-text-tertiary);
         --icon-color: var(--app-text-secondary);
         --clear-button-color: var(--app-text-secondary);
-        --border-radius: 12px;
+        --border-radius: var(--radius-md);
         padding: 0;
       }
     }
@@ -170,7 +170,7 @@
             color: var(--app-primary);
             background: var(--app-primary-light);
             padding: 1px 4px;
-            border-radius: 6px;
+            border-radius: var(--radius-sm);
             min-width: 14px;
             text-align: center;
           }
@@ -195,7 +195,6 @@
         /* Seleccionado */
         &.selected {
           background-color: var(--app-primary);
-          box-shadow: 0 4px 16px rgba(var(--app-primary-rgb), 0.35);
           transform: scale(1.08);
           animation: selectPulse 0.4s ease;
 
@@ -283,7 +282,7 @@
         font-weight: 500;
         cursor: pointer;
         padding: 8px;
-        border-radius: 8px;
+        border-radius: var(--radius-sm);
         transition: all 0.2s ease;
 
         ion-icon {
@@ -310,7 +309,7 @@
         align-items: center;
         gap: 6px;
         padding: 8px 16px;
-        border-radius: 20px;
+        border-radius: var(--radius-xl);
         border: 1.5px solid var(--app-border);
         background: var(--app-surface);
         color: var(--app-text-secondary);
@@ -375,7 +374,7 @@
         flex: 1;
         background: var(--app-surface);
         border: 1px solid var(--app-border);
-        border-radius: 16px;
+        border-radius: var(--radius-lg);
         padding: 16px;
         text-align: center;
         transition: all 0.3s ease;
@@ -415,17 +414,15 @@
         display: flex;
         align-items: center;
         gap: 12px;
-        background: var(--app-surface);
-        border-radius: 14px;
+        background: var(--app-card-bg);
+        border: 1px solid var(--app-border);
+        border-radius: var(--radius-xl);
         padding: 14px 16px;
-        border-left: 4px solid var(--priority-color);
-        box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
         cursor: pointer;
 
         &:active {
-          transform: translateX(4px);
-          box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+          transform: scale(0.98);
         }
 
         .item-time {
@@ -438,6 +435,7 @@
             font-size: 13px;
             font-weight: 700;
             color: var(--app-text);
+            font-variant-numeric: tabular-nums;
           }
 
           .date {
@@ -473,12 +471,11 @@
 
         .item-priority {
           padding: 4px 10px;
-          border-radius: 10px;
-          font-size: 10px;
-          font-weight: 700;
-          text-transform: uppercase;
-          letter-spacing: 0.05em;
-          color: white;
+          border-radius: var(--radius-pill);
+          font-size: 11px;
+          font-weight: 600;
+          background: color-mix(in srgb, var(--priority-color) 16%, transparent);
+          color: var(--priority-color);
           flex-shrink: 0;
         }
       }
@@ -488,7 +485,6 @@
     .agenda-list {
       display: flex;
       flex-direction: column;
-      gap: 12px;
       padding-bottom: 20px;
     }
   }
