@@ -16,14 +16,13 @@
 @import "@ionic/angular/css/text-alignment.css";
 @import "@ionic/angular/css/text-transformation.css";
 @import "@ionic/angular/css/flex-utils.css";
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
 /* ==========================================
    VARIABLES BASE
    ========================================== */
 :root {
   /* Font */
-  --ion-font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Roboto', 'Helvetica Neue', sans-serif;
+  --ion-font-family: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Roboto', 'Helvetica Neue', sans-serif;
   /* Títulos grandes: fuente con carácter (empaquetada vía @fontsource, funciona offline) */
   --font-display: 'Bricolage Grotesque Variable', var(--ion-font-family);
 
@@ -192,6 +191,33 @@ body[data-theme="latte"] {
 body {
   transition: background-color 0.4s var(--ease-out),
               color 0.4s var(--ease-out);
+
+  /* El "primary" de Ionic sigue al tema activo (toggles, datetime, spinners, toasts...).
+     Se declara en body porque ahí vive data-theme. */
+  --ion-color-primary: var(--app-primary);
+  --ion-color-primary-rgb: var(--app-primary-rgb);
+  --ion-color-primary-contrast: #FFFFFF;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: var(--app-primary-shade);
+  --ion-color-primary-tint: var(--app-primary-tint);
+}
+
+/* Avisos inferiores con los colores del tema */
+ion-toast {
+  --background: var(--app-surface-elevated);
+  --color: var(--app-text);
+  --button-color: var(--app-primary);
+  --border-color: var(--app-border);
+  --border-style: solid;
+  --border-width: 1px;
+  --border-radius: var(--radius-lg);
+  --box-shadow: var(--shadow-lg);
+
+  &::part(button) {
+    font-weight: 700;
+    text-transform: none;
+    letter-spacing: 0;
+  }
 }
 
 ion-content {

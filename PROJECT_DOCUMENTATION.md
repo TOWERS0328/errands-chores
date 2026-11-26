@@ -11,7 +11,7 @@
 | Almacenamiento | IndexedDB vía `@ionic/storage-angular` (tareas) + `localStorage` (preferencias) |
 | Idiomas | Español e inglés (detecta el idioma del navegador la primera vez) |
 | Temas | 5: Claro, Oscuro, Rosé, Bosque, Latte |
-| Tipografía | Títulos: Bricolage Grotesque (`--font-display`, empaquetada con @fontsource); texto: Inter |
+| Tipografía | Títulos: Bricolage Grotesque (`--font-display`); texto: Inter. Ambas empaquetadas con @fontsource (sin fuentes remotas, funcionan offline) |
 | APIs web | Notifications, Vibration, File input + Canvas (fotos), `beforeinstallprompt` |
 
 ## Estructura
@@ -115,7 +115,7 @@ Variables CSS en `src/theme/variables.scss` y `src/global.scss`, seleccionadas c
 
 ## PWA
 
-- `ngsw-config.json`: precarga el shell de la app (JS/CSS/HTML) y cachea imágenes y fuentes de Google bajo demanda; la app funciona offline después de la primera visita.
+- `ngsw-config.json`: precarga el shell de la app (JS/CSS/HTML) y cachea imágenes y fuentes bajo demanda; la app funciona offline después de la primera visita.
 - `PwaService`: guarda el evento `beforeinstallprompt` para mostrar "Instalar app" en Ajustes, y avisa con un toast cuando hay una versión nueva ("Actualizar").
 - Íconos generados en `public/icons/` (normales y *maskable*) + `apple-touch-icon`.
 
