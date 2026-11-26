@@ -326,6 +326,88 @@
 }
 
 /* ==========================================
+   INVITACIÓN A INSTALAR
+   ========================================== */
+.install-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 16px;
+  border-radius: var(--radius-xl);
+  border: 1px solid color-mix(in srgb, var(--app-primary) 30%, transparent);
+  background: color-mix(in srgb, var(--app-primary) 10%, var(--app-card-bg));
+  animation: listEnter 0.28s var(--ease-out) backwards;
+
+  .install-icon {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--app-primary);
+    color: #FFFFFF;
+
+    ion-icon { font-size: 22px; }
+  }
+
+  .install-text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .install-title {
+    margin: 0 0 2px;
+    font-size: var(--text-sm);
+    font-weight: 700;
+    color: var(--app-text);
+  }
+
+  .install-body {
+    margin: 0;
+    font-size: var(--text-xs);
+    line-height: 1.45;
+    color: var(--app-text-secondary);
+  }
+
+  .install-btn {
+    margin-top: 10px;
+    padding: 8px 16px;
+    border: none;
+    border-radius: var(--radius-pill);
+    background: var(--app-primary);
+    color: #FFFFFF;
+    font: inherit;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.12s var(--ease-out);
+
+    &:active { transform: scale(0.96); }
+  }
+
+  .install-close {
+    width: 32px;
+    height: 32px;
+    margin: -6px -6px 0 0;
+    flex-shrink: 0;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--app-text-tertiary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+
+    ion-icon { font-size: 20px; }
+    &:active { background: var(--app-surface-elevated); }
+  }
+}
+
+/* ==========================================
    ENTRADA DE LA LISTA
    Las tarjetas entran escalonadas (40 ms) solo al montarse; con trackBy, las que ya
    estaban no se reaniman. "backwards" aplica el estado inicial durante el retraso y

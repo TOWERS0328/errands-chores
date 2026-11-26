@@ -9,6 +9,7 @@ import { TaskService } from '../../core/services/task';
 import { TaskActionsService } from '../../core/services/task-actions';
 import { TaskModalService } from '../../core/services/task-modal.service';
 import { LanguageService } from '../../core/services/language';
+import { PwaService } from '../../core/services/pwa';
 import { Task } from '../../core/models/task.model';
 
 import { SwipeActionsComponent } from '../../shared/swipe-actions/swipe-actions.component';
@@ -52,6 +53,28 @@ export class HomePage implements OnInit {
   private taskActions = inject(TaskActionsService);
   private taskModal = inject(TaskModalService);
   private language = inject(LanguageService);
+  pwa = inject(PwaService);
+
+  /** Invitación a instalar: se ve en el navegador (no instalada) hasta que se instala o se cierra. */
+  private readonly INSTALL_CARD_KEY = 'install_card_dismissed';
+  private installCardDismissed = !!localStorage.getItem(this.INSTALL_CARD_KEY);
+
+  get installCard(): 'prompt' | 'ios' | null {
+    if (this.installCardDismissed || this.pwa.isStandalone) return null;
+    if (this.pwa.canInstall) return 'prompt';
+    if (this.pwa.isIos) return 'ios';
+    return null;
+  }
+
+  async installApp() {
+    await this.pwa.install();
+    if (!this.pwa.canInstall) this.dismissInstallCard();
+  }
+
+  dismissInstallCard() {
+    this.installCardDismissed = true;
+    localStorage.setItem(this.INSTALL_CARD_KEY, '1');
+  }
 
   private readonly DISMISSED_KEY = 'dismissed_alerts';
 

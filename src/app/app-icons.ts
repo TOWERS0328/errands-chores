@@ -6,7 +6,7 @@ import {
   chevronBackOutline, chevronDownCircleOutline, chevronForwardOutline, closeCircle, closeOutline,
   downloadOutline, flagOutline, flame, flameOutline, flashOutline, handLeftOutline, home, homeOutline,
   imageOutline, informationCircleOutline, languageOutline, layersOutline, leafOutline,
-  notificationsOutline, refreshOutline, ribbonOutline, searchOutline, settings, settingsOutline,
+  notificationsOutline, phonePortraitOutline, refreshOutline, ribbonOutline, searchOutline, settings, shareOutline, settingsOutline,
   sparklesOutline, time, timeOutline, todayOutline, trash, trophyOutline
 } from 'ionicons/icons';
 
@@ -19,7 +19,7 @@ export function registerAppIcons(): void {
     chevronBackOutline, chevronDownCircleOutline, chevronForwardOutline, closeCircle, closeOutline,
     downloadOutline, flagOutline, flame, flameOutline, flashOutline, handLeftOutline, home, homeOutline,
     imageOutline, informationCircleOutline, languageOutline, layersOutline, leafOutline,
-    notificationsOutline, refreshOutline, ribbonOutline, searchOutline, settings, settingsOutline,
+    notificationsOutline, phonePortraitOutline, refreshOutline, ribbonOutline, searchOutline, settings, shareOutline, settingsOutline,
     sparklesOutline, time, timeOutline, todayOutline, trash, trophyOutline
   });
 }

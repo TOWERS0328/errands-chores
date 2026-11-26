@@ -116,7 +116,7 @@ Variables CSS en `src/theme/variables.scss` y `src/global.scss`, seleccionadas c
 ## PWA
 
 - `ngsw-config.json`: precarga el shell de la app (JS/CSS/HTML) y cachea imágenes y fuentes bajo demanda; la app funciona offline después de la primera visita.
-- `PwaService`: guarda el evento `beforeinstallprompt` para mostrar "Instalar app" en Ajustes, y avisa con un toast cuando hay una versión nueva ("Actualizar").
+- `PwaService`: guarda el evento `beforeinstallprompt` para mostrar "Instalar app" en Ajustes. Busca versiones nuevas al arrancar, al volver a la app y cada hora mientras está visible; cuando hay una lista muestra un modal "Actualizar ahora / Más tarde". "Más tarde" no vuelve a preguntar en esa sesión, y el siguiente arranque abre la versión nueva. Si la caché queda inservible, pide recargar.
 - Íconos generados en `public/icons/` (normales y *maskable*) + `apple-touch-icon`.
 
 ## Pruebas

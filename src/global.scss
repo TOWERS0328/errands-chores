@@ -202,6 +202,84 @@ body {
   --ion-color-primary-tint: var(--app-primary-tint);
 }
 
+/* Alertas (actualizar, permisos, acerca de...) con los colores del tema, igual en Android e iOS.
+   :is(.md, .ios) sube la especificidad por encima de los estilos internos de Ionic (.sc-ion-alert-*). */
+ion-alert:is(.md, .ios) {
+  --background: var(--app-surface);
+  --max-width: 340px;
+  --width: calc(100% - 48px);
+
+  .alert-wrapper {
+    border: 1px solid var(--app-border);
+    border-radius: var(--radius-2xl);
+    box-shadow: var(--shadow-xl);
+  }
+
+  .alert-head {
+    padding: 24px 24px 8px;
+    text-align: start;
+  }
+
+  .alert-title {
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--app-text);
+  }
+
+  .alert-sub-title,
+  .alert-message {
+    color: var(--app-text-secondary);
+  }
+
+  .alert-message {
+    padding: 0 24px 20px;
+    font-size: var(--text-sm);
+    line-height: 1.5;
+    text-align: start;
+    max-height: none;
+  }
+
+  .alert-button-group {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 0 16px 16px;
+  }
+
+  .alert-button {
+    flex: 1 1 auto;
+    min-height: 44px;
+    margin: 0;
+    padding: 0 16px;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: var(--app-surface-elevated);
+    color: var(--app-text);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: 0;
+    transition: transform 0.12s var(--ease-out), background-color 0.2s ease;
+
+    &:active { transform: scale(0.97); }
+
+    .alert-button-inner { justify-content: center; }
+
+    &:not(.alert-button-role-cancel) {
+      background: var(--app-primary);
+      color: #FFFFFF;
+    }
+
+    &.alert-button-role-destructive {
+      background: var(--app-danger);
+    }
+  }
+}
+
 /* Avisos inferiores con los colores del tema */
 ion-toast {
   --background: var(--app-surface-elevated);

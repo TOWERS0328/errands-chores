@@ -82,6 +82,23 @@
 
   <div class="list-container">
 
+    <!-- Invitación a instalar la PWA (solo en el navegador) -->
+    <div class="install-card" *ngIf="installCard as mode">
+      <div class="install-icon">
+        <ion-icon [name]="mode === 'ios' ? 'share-outline' : 'phone-portrait-outline'"></ion-icon>
+      </div>
+      <div class="install-text">
+        <p class="install-title">{{ 'install.title' | translate }}</p>
+        <p class="install-body">{{ (mode === 'ios' ? 'install.iosBody' : 'install.body') | translate }}</p>
+        <button type="button" class="install-btn" *ngIf="mode === 'prompt'" (click)="installApp()">
+          {{ 'install.button' | translate }}
+        </button>
+      </div>
+      <button type="button" class="install-close" (click)="dismissInstallCard()" [attr.aria-label]="'install.dismiss' | translate">
+        <ion-icon name="close-outline"></ion-icon>
+      </button>
+    </div>
+
     <ng-container *ngIf="isLoading">
       <app-skeleton-card *ngFor="let i of [1, 2, 3, 4]"></app-skeleton-card>
     </ng-container>

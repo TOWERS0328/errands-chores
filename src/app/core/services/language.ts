@@ -70,6 +70,11 @@ const EN: Dictionary = {
   'home.alertsButton': 'Show alerts',
   'home.clearAll': 'Clear all',
   'home.caughtUp': "You're all caught up",
+  'install.title': 'Install Errands & Chores',
+  'install.body': 'Open it from your home screen like any app. It works offline.',
+  'install.button': 'Install',
+  'install.iosBody': 'On iPhone: tap Share in Safari, then "Add to Home Screen".',
+  'install.dismiss': 'Dismiss',
   'home.alert.overdue': '"{title}" is overdue',
   'home.alert.today': '"{title}" is due today',
   'home.pullToRefresh': 'Pull to refresh',
@@ -194,8 +199,12 @@ const EN: Dictionary = {
   'notif.reminderBody': '"{title}" is due now!',
 
   // Actualizaciones de la PWA
-  'update.available': 'A new version is available.',
-  'update.reload': 'Update'
+  'update.title': 'New version available',
+  'update.message': 'The app has improvements ready. Updating takes a few seconds and your tasks are kept.',
+  'update.now': 'Update now',
+  'update.later': 'Later',
+  'update.broken': 'The app needs to reload to keep working properly.',
+  'update.reload': 'Reload'
 };
 
 const ES: Dictionary = {
@@ -247,6 +256,11 @@ const ES: Dictionary = {
   'home.alertsButton': 'Ver avisos',
   'home.clearAll': 'Limpiar',
   'home.caughtUp': 'Estás al día',
+  'install.title': 'Instala Errands & Chores',
+  'install.body': 'Ábrela desde tu pantalla de inicio como cualquier app. Funciona sin conexión.',
+  'install.button': 'Instalar',
+  'install.iosBody': 'En iPhone: toca Compartir en Safari y luego "Agregar a inicio".',
+  'install.dismiss': 'Cerrar',
   'home.alert.overdue': '"{title}" está vencida',
   'home.alert.today': '"{title}" vence hoy',
   'home.pullToRefresh': 'Desliza para actualizar',
@@ -364,8 +378,12 @@ const ES: Dictionary = {
   'notif.reminderTitle': '⏰ Recordatorio',
   'notif.reminderBody': '¡"{title}" vence ahora!',
 
-  'update.available': 'Hay una nueva versión disponible.',
-  'update.reload': 'Actualizar'
+  'update.title': 'Nueva versión disponible',
+  'update.message': 'La app tiene mejoras listas. Actualizar toma unos segundos y tus tareas se conservan.',
+  'update.now': 'Actualizar ahora',
+  'update.later': 'Más tarde',
+  'update.broken': 'La app necesita recargarse para seguir funcionando bien.',
+  'update.reload': 'Recargar'
 };
 
 const TRANSLATIONS: Record<AppLanguage, Dictionary> = { en: EN, es: ES };
