@@ -4,9 +4,9 @@ import {
   barChart, barChartOutline, calendar, calendarClearOutline, calendarOutline, cameraOutline,
   checkmark, checkmarkCircle, checkmarkCircleOutline, checkmarkDoneOutline, checkmarkOutline,
   chevronBackOutline, chevronDownCircleOutline, chevronForwardOutline, closeCircle, closeOutline,
-  downloadOutline, flagOutline, flameOutline, flashOutline, handLeftOutline, home, homeOutline,
+  downloadOutline, flagOutline, flame, flameOutline, flashOutline, handLeftOutline, home, homeOutline,
   imageOutline, informationCircleOutline, languageOutline, layersOutline, leafOutline,
-  notificationsOutline, refreshOutline, searchOutline, settings, settingsOutline,
+  notificationsOutline, refreshOutline, ribbonOutline, searchOutline, settings, settingsOutline,
   sparklesOutline, time, timeOutline, todayOutline, trash, trophyOutline
 } from 'ionicons/icons';
 
@@ -17,9 +17,9 @@ export function registerAppIcons(): void {
     barChart, barChartOutline, calendar, calendarClearOutline, calendarOutline, cameraOutline,
     checkmark, checkmarkCircle, checkmarkCircleOutline, checkmarkDoneOutline, checkmarkOutline,
     chevronBackOutline, chevronDownCircleOutline, chevronForwardOutline, closeCircle, closeOutline,
-    downloadOutline, flagOutline, flameOutline, flashOutline, handLeftOutline, home, homeOutline,
+    downloadOutline, flagOutline, flame, flameOutline, flashOutline, handLeftOutline, home, homeOutline,
     imageOutline, informationCircleOutline, languageOutline, layersOutline, leafOutline,
-    notificationsOutline, refreshOutline, searchOutline, settings, settingsOutline,
+    notificationsOutline, refreshOutline, ribbonOutline, searchOutline, settings, settingsOutline,
     sparklesOutline, time, timeOutline, todayOutline, trash, trophyOutline
   });
 }

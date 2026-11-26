@@ -64,14 +64,15 @@ export class StatsPage implements OnInit, OnDestroy, AfterViewInit {
 
   // Logros
   achievements = [
-    { icon: '🔥', labelKey: 'ach.first', unlocked: false },   // Completar la primera tarea
-    { icon: '⚡', labelKey: 'ach.speed', unlocked: false },   // 5 tareas en un día
-    { icon: '🎯', labelKey: 'ach.streak', unlocked: false },  // Racha de 7 días
-    { icon: '👑', labelKey: 'ach.champion', unlocked: false }, // 50 tareas completadas
+    { icon: 'checkmark-done-outline', labelKey: 'ach.first', unlocked: false }, // Completar la primera tarea
+    { icon: 'flash-outline', labelKey: 'ach.speed', unlocked: false },          // 5 tareas en un día
+    { icon: 'ribbon-outline', labelKey: 'ach.streak', unlocked: false },        // Racha de 7 días
+    { icon: 'trophy-outline', labelKey: 'ach.champion', unlocked: false },      // 50 tareas completadas
   ];
 
-  get hasUnlockedAchievements(): boolean {
-    return this.achievements.some(a => a.unlocked);
+  /** Tareas completadas en la semana visible (para el estado vacío del gráfico). */
+  get weekTotal(): number {
+    return this.weeklyStats.reduce((sum, d) => sum + d.completed, 0);
   }
 
   private tasksSub!: Subscription;
@@ -288,9 +289,9 @@ export class StatsPage implements OnInit, OnDestroy, AfterViewInit {
      ========================================== */
   private calculatePriorities(tasks: Task[]) {
     const config: { priority: Priority; color: string; icon: string }[] = [
-      { priority: 'high', color: '#FF3B30', icon: 'flame-outline' },
-      { priority: 'medium', color: '#FF9500', icon: 'flash-outline' },
-      { priority: 'low', color: '#34C759', icon: 'leaf-outline' }
+      { priority: 'high', color: 'var(--app-danger)', icon: 'flame-outline' },
+      { priority: 'medium', color: 'var(--app-warning)', icon: 'flash-outline' },
+      { priority: 'low', color: 'var(--app-success)', icon: 'leaf-outline' }
     ];
 
     this.priorityStats = config
