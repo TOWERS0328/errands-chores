@@ -23,7 +23,9 @@ src/
 └── app/
     ├── app.component.ts        <ion-app>, registro de íconos usados, init de PWA
     ├── app.routes.ts           Rutas + guards de onboarding
+    ├── app-icons.ts            Registro de los íconos que usa la app
     ├── core/
+    │   ├── motion.ts                    Curvas, resorte y "reducir movimiento" para Motion
     │   ├── guards/onboarding-guard.ts   onboardingGuard / skipOnboardingGuard
     │   ├── models/task.model.ts         Task, Priority, Tag
     │   └── services/
@@ -95,6 +97,16 @@ ngsw-config.json                Caché del service worker
 - En español la semana empieza en lunes (calendario y gráfico semanal).
 
 Para agregar un texto: añade la clave en `EN` y en `ES` y úsala con el pipe.
+
+## Movimiento
+
+- **Librería**: [Motion](https://motion.dev) (`animate()`) para lo que necesita JS: el gesto de deslizar y la entrada de Estadísticas. Lo demás es CSS.
+- **Curvas** (iguales en `global.scss` y `core/motion.ts`): `--ease-out` para entradas y salidas, `--ease-in-out` para movimiento en pantalla, `--ease-drawer` para paneles.
+- **Deslizar**: la tarjeta sigue al dedo 1:1 con resistencia en los extremos. Al cruzar un umbral, el fondo toma el color de la acción y vibra. Al soltar, la tarjeta sale y la fila se cierra; si no llega al umbral, vuelve con un resorte que se puede interrumpir.
+- **Estadísticas**: los números cuentan, las barras crecen y el progreso se llena, escalonados, en menos de 1 s.
+- **No se animan** el cambio de pestaña ni los filtros (se usan decenas de veces al día). Las hojas y los toasts usan las animaciones nativas de Ionic.
+- **Reducir movimiento**: se quitan desplazamientos y escalas, y se conservan los fundidos. En las pruebas, `disableMotionForTests()` hace que todo resuelva al instante.
+- Las transiciones CSS nombran sus propiedades (nunca `transition: all`) y solo animan `transform`/`opacity`, salvo el alto de la fila al cerrarse.
 
 ## Temas
 

@@ -76,7 +76,7 @@
       font-weight: 500;
       white-space: nowrap;
       cursor: pointer;
-      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      transition: transform 0.2s var(--ease-out), opacity 0.2s var(--ease-out), background-color 0.2s var(--ease-out), color 0.2s var(--ease-out), border-color 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out);
       outline: none;
 
       &:active { transform: scale(0.95); }
@@ -189,7 +189,7 @@
   background: var(--app-surface);
   z-index: 201;
   transform: translateX(100%);
-  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.35s ease;
+  transition: transform 0.4s var(--ease-drawer), box-shadow 0.4s ease;
   display: flex;
   flex-direction: column;
   padding-top: env(safe-area-inset-top);
@@ -325,23 +325,24 @@
 }
 
 /* ==========================================
-   ANIMACIONES
+   ENTRADA DE LA LISTA
+   Las tarjetas entran escalonadas (40 ms) solo al montarse; con trackBy, las que ya
+   estaban no se reaniman. "backwards" aplica el estado inicial durante el retraso y
+   no deja estilos fijados después (así no pisa las animaciones del gesto).
    ========================================== */
-@keyframes fadeInUp {
-  from { opacity: 0; transform: translateY(16px); }
-  to { opacity: 1; transform: translateY(0); }
+@keyframes listEnter {
+  from { opacity: 0; transform: translateY(8px); }
 }
 
-app-task-card,
 app-swipe-actions {
-  display: block;
-  animation: fadeInUp 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-  opacity: 0;
+  animation: listEnter 0.28s var(--ease-out) backwards;
 }
 
-app-swipe-actions:nth-child(1) { animation-delay: 0.05s; }
-app-swipe-actions:nth-child(2) { animation-delay: 0.1s; }
-app-swipe-actions:nth-child(3) { animation-delay: 0.15s; }
-app-swipe-actions:nth-child(4) { animation-delay: 0.2s; }
-app-swipe-actions:nth-child(5) { animation-delay: 0.25s; }
-app-swipe-actions:nth-child(6) { animation-delay: 0.3s; }
+@for $i from 1 through 8 {
+  app-swipe-actions:nth-child(#{$i}) { animation-delay: #{($i - 1) * 40}ms; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @keyframes listEnterFade { from { opacity: 0; } }
+  app-swipe-actions { animation-name: listEnterFade; }
+}

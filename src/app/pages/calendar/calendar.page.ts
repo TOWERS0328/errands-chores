@@ -466,7 +466,7 @@ export class CalendarPage implements OnInit, OnDestroy {
       padding: 16px;
       margin-bottom: 12px;
       position: relative;
-      transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      transition: transform 0.2s var(--ease-out);
       cursor: pointer;
 
       &:active {

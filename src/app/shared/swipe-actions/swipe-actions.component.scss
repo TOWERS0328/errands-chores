@@ -1,51 +1,67 @@
 .swipe-container {
   position: relative;
-  overflow: hidden;
   border-radius: var(--radius-xl);
   margin-bottom: 12px;
+  overflow: hidden;
+}
 
-  .swipe-actions-bg {
+/* Fondo de acciones: neutro mientras no se cruza un umbral; color de la acción al cruzarlo */
+.swipe-bg {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  visibility: hidden;
+  background: var(--app-surface-elevated);
+  transition: background-color 0.2s ease;
+
+  .side {
     position: absolute;
     inset: 0;
     display: flex;
-    border-radius: var(--radius-xl);
-    overflow: hidden;
-    visibility: hidden;
+    align-items: center;
+    gap: 8px;
+    padding: 0 24px;
+    color: var(--app-text-secondary);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    opacity: 0;
+    transition: color 0.2s ease;
 
-    .action {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      color: #FFFFFF;
-      font-size: var(--text-xs);
-      font-weight: 600;
-      cursor: pointer;
-      transition: opacity 0.2s ease;
-
-      &:active {
-        opacity: 0.8;
-      }
-
-      ion-icon {
-        font-size: 24px;
-      }
-
-      &.done { background: var(--app-success); }
-      &.postpone { background: var(--app-warning); }
-      &.delete { background: var(--app-danger); }
+    ion-icon {
+      font-size: 22px;
+      /* El ícono "se activa" al cruzar el umbral */
+      transform: scale(0.8);
+      transition: transform 0.25s var(--ease-out);
     }
   }
 
-  :host(.is-swiping) & .swipe-actions-bg {
-    visibility: visible;
-  }
+  .side-right { justify-content: flex-start; }
+  .side-left { justify-content: flex-end; }
+}
 
-  .swipe-content {
-    position: relative;
-    border-radius: var(--radius-xl);
-    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  }
+:host(.is-swiping) .swipe-bg { visibility: visible; }
+:host([data-dir='right']) .side-right,
+:host([data-dir='left']) .side-left { opacity: 1; }
+
+:host([data-zone='complete']) .swipe-bg { background: var(--app-success); }
+:host([data-zone='postpone']) .swipe-bg { background: var(--app-warning); }
+:host([data-zone='delete']) .swipe-bg { background: var(--app-danger); }
+
+:host([data-zone='complete']),
+:host([data-zone='postpone']),
+:host([data-zone='delete']) {
+  .side { color: #FFFFFF; }
+  .side ion-icon { transform: scale(1); }
+}
+
+.swipe-content {
+  position: relative;
+  border-radius: var(--radius-xl);
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swipe-bg .side ion-icon,
+  :host([data-zone]) .side ion-icon { transform: none; }
 }

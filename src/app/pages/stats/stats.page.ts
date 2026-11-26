@@ -1,14 +1,16 @@
-import { Component, OnInit, OnDestroy, AfterViewInit, ElementRef, QueryList, ViewChildren, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, AfterViewInit, ElementRef, HostBinding, QueryList, ViewChildren, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { formatDate } from '@angular/common';
 import { IonContent, IonIcon } from '@ionic/angular/standalone';
 import { Subscription } from 'rxjs';
+import { animate, stagger, AnimationPlaybackControls } from 'motion';
 
 import { TaskService } from '../../core/services/task';
 import { HapticService } from '../../core/services/haptic';
 import { LanguageService } from '../../core/services/language';
 import { Priority, Task } from '../../core/models/task.model';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
+import { EASE_OUT, motionEnabled, prefersReducedMotion } from '../../core/motion';
 
 interface WeeklyStat {
   date: Date;
@@ -77,85 +79,93 @@ export class StatsPage implements OnInit, OnDestroy, AfterViewInit {
 
   private tasksSub!: Subscription;
   private entranceDone = false;
-  private animationFrame: any;
+  private destroyed = false;
+  private running: AnimationPlaybackControls[] = [];
+  private counters: Partial<Record<'streak' | 'completion', AnimationPlaybackControls>> = {};
+  /** Activa el estado inicial (escala 0) de barras y progreso hasta que termina la entrada. */
+  @HostBinding('class.entering') entering = true;
 
   ngOnInit() {
     this.tasksSub = this.taskService.tasks$.subscribe(tasks => {
       this.calculateStats(tasks);
-      // Tras la animación de entrada, reflejar los cambios al instante
-      if (this.entranceDone) {
-        this.streakDisplay = this.streakDays;
-        this.completionDisplay = this.completionRate;
-        this.strokeOffset = this.circumference - (this.completionRate / 100) * this.circumference;
-      }
+      // Después de la entrada, los números cuentan desde su valor actual hasta el nuevo
+      if (this.entranceDone) this.updateNumbers();
     });
   }
 
   ngAfterViewInit() {
-    setTimeout(() => this.animateEntrance(), 300);
+    // Esperar a que carguen las tareas (y a que Angular pinte las barras con datos)
+    this.taskService.ready.then(() => setTimeout(() => {
+      if (!this.destroyed) this.animateEntrance();
+    }));
   }
 
   ngOnDestroy() {
+    this.destroyed = true;
     if (this.tasksSub) this.tasksSub.unsubscribe();
-    if (this.animationFrame) cancelAnimationFrame(this.animationFrame);
+    this.running.forEach(a => a.stop());
+    Object.values(this.counters).forEach(a => a?.stop());
   }
 
-  // ==========================================
-  // ANIMATED COUNTER
-  // ==========================================
-
-  animateCounter(target: number, duration: number = 800, callback?: (val: number) => void) {
-    const start = 0;
-    const startTime = performance.now();
-
-    const update = (currentTime: number) => {
-      const elapsed = currentTime - startTime;
-      const progress = Math.min(elapsed / duration, 1);
-      const eased = 1 - Math.pow(1 - progress, 4);
-      const current = Math.round(start + (target - start) * eased);
-
-      if (callback) callback(current);
-
-      if (progress < 1) {
-        this.animationFrame = requestAnimationFrame(update);
-      }
+  /** Lleva un contador a su valor objetivo; interrumpe la cuenta anterior si la había. */
+  private countTo(key: 'streak' | 'completion', target: number, delay = 0) {
+    const from = key === 'streak' ? this.streakDisplay : this.completionDisplay;
+    const apply = (v: number) => {
+      if (key === 'streak') this.streakDisplay = v; else this.completionDisplay = v;
     };
+    this.counters[key]?.stop();
+    if (!motionEnabled() || prefersReducedMotion() || from === target) {
+      apply(target);
+      return;
+    }
+    this.counters[key] = animate(from, target, {
+      duration: 0.7, delay, ease: EASE_OUT,
+      onUpdate: v => apply(Math.round(v))
+    });
+  }
 
-    this.animationFrame = requestAnimationFrame(update);
+  private updateNumbers(completionDelay = 0) {
+    this.countTo('streak', this.streakDays);
+    this.countTo('completion', this.completionRate, completionDelay);
+    this.strokeOffset = this.circumference - (this.completionRate / 100) * this.circumference;
   }
 
   // ==========================================
-  // ENTRANCE ANIMATIONS
+  // ENTRADA
+  // Una sola coreografía corta (< 1 s): los números cuentan, las barras crecen
+  // desde abajo y el progreso se llena, escalonados 40-60 ms. Solo transform/opacity.
   // ==========================================
 
-  animateEntrance() {
+  private animateEntrance() {
     this.entranceDone = true;
-    this.animateCounter(this.streakDays, 1200, (val) => {
-      this.streakDisplay = val;
-    });
+    const bars = this.animatedBars.map(b => b.nativeElement as HTMLElement);
+    const fills = this.progressFills.map(f => f.nativeElement as HTMLElement);
+    // El anillo se dibuja con su transición CSS; los números lo acompañan
+    this.updateNumbers(0.1);
 
-    setTimeout(() => {
-      this.animateCounter(this.completionRate, 1500, (val) => {
-        this.completionDisplay = val;
-      });
-      this.strokeOffset = this.circumference - (this.completionRate / 100) * this.circumference;
-    }, 400);
+    // Sin animación (pruebas) o con "reducir movimiento": barras y progreso completos
+    if (!motionEnabled() || prefersReducedMotion()) {
+      this.entering = false;
+      return;
+    }
 
-    setTimeout(() => {
-      this.animatedBars?.forEach((bar, index) => {
-        setTimeout(() => {
-          bar.nativeElement.classList.add('animate-in');
-        }, index * 100);
-      });
-    }, 600);
+    if (bars.length) {
+      this.running.push(animate(bars, { transform: ['scaleY(0)', 'scaleY(1)'] }, {
+        duration: 0.5, ease: EASE_OUT, delay: stagger(0.04, { startDelay: 0.15 })
+      }));
+    }
+    if (fills.length) {
+      this.running.push(animate(fills, { transform: ['scaleX(0)', 'scaleX(1)'] }, {
+        duration: 0.6, ease: EASE_OUT, delay: stagger(0.06, { startDelay: 0.25 })
+      }));
+    }
 
-    setTimeout(() => {
-      this.progressFills?.forEach((fill, index) => {
-        setTimeout(() => {
-          fill.nativeElement.classList.add('animate-fill');
-        }, index * 150);
-      });
-    }, 800);
+    Promise.all(this.running.map(a => a.finished)).then(() => {
+      // Primero se quita la clase (en el siguiente ciclo de Angular) y luego el estilo en línea,
+      // para que nunca haya un cuadro con la escala 0 del CSS
+      this.entering = false;
+      setTimeout(() => bars.concat(fills).forEach(el => el.style.transform = ''));
+    }).catch(() => { this.entering = false; });
   }
 
   // ==========================================

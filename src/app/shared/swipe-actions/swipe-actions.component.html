@@ -1,21 +1,17 @@
 <div class="swipe-container">
-  <!-- Background actions -->
-  <div class="swipe-actions-bg" aria-hidden="true">
-    <div class="action done" (click)="onComplete()">
+  <!-- Fondo: cada lado muestra la acción de su dirección; se colorea al cruzar el umbral -->
+  <div class="swipe-bg" aria-hidden="true">
+    <div class="side side-right">
       <ion-icon name="checkmark"></ion-icon>
       <span>{{ 'swipe.done' | translate }}</span>
     </div>
-    <div class="action postpone" (click)="onPostpone()">
-      <ion-icon name="time"></ion-icon>
-      <span>{{ 'swipe.later' | translate }}</span>
-    </div>
-    <div class="action delete" (click)="onDelete()">
-      <ion-icon name="trash"></ion-icon>
-      <span>{{ 'swipe.delete' | translate }}</span>
+    <div class="side side-left">
+      <span>{{ (zone === 'delete' ? 'swipe.delete' : 'swipe.later') | translate }}</span>
+      <ion-icon [name]="zone === 'delete' ? 'trash' : 'time'"></ion-icon>
     </div>
   </div>
 
-  <!-- Content (task card) -->
+  <!-- Tarjeta -->
   <div class="swipe-content" #content>
     <ng-content></ng-content>
   </div>

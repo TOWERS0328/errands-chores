@@ -14,9 +14,8 @@ export class TaskService {
   private tasksSubject = new BehaviorSubject<Task[]>([]);
   tasks$: Observable<Task[]> = this.tasksSubject.asObservable();
 
-  constructor() {
-    this.loadTasks();
-  }
+  /** Se resuelve cuando termina la primera carga desde IndexedDB. */
+  readonly ready: Promise<void> = this.loadTasks().then(() => undefined);
 
   async loadTasks(): Promise<Task[]> {
     const tasks = await this.storage.getTasks();
@@ -118,9 +117,10 @@ export class TaskService {
     await this.updateTask(taskId, { dueDate: newDate.toISOString() });
   }
 
+  /** Actualización optimista: la interfaz cambia al instante y luego se persiste. */
   private async save(tasks: Task[]): Promise<void> {
-    await this.storage.setTasks(tasks);
     this.tasksSubject.next(tasks);
+    await this.storage.setTasks(tasks);
   }
 
   private generateId(): string {
