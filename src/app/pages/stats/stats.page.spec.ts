@@ -1,11 +1,17 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { StatsPage } from './stats.page';
+import { testProviders } from '../../testing/test-providers';
 
 describe('StatsPage', () => {
   let component: StatsPage;
   let fixture: ComponentFixture<StatsPage>;
 
-  beforeEach(() => {
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [StatsPage],
+      providers: testProviders()
+    }).compileComponents();
+
     fixture = TestBed.createComponent(StatsPage);
     component = fixture.componentInstance;
     fixture.detectChanges();

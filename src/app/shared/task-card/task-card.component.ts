@@ -1,33 +1,37 @@
-import { Component, Input, ElementRef, ViewChild } from '@angular/core';
+import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { IonicModule } from '@ionic/angular';
-import { Task } from '../../core/models/task.model';
-import { PriorityBadgeComponent } from '../priority-badge/priority-badge.component';
-import { TagPillComponent } from '../tag-pill/tag-pill.component';
-import { AnimationService } from '../../core/services/animation';
+import { IonIcon } from '@ionic/angular/standalone';
+import { Task, Priority } from '../../core/models/task.model';
+import { TranslatePipe } from '../pipes/translate.pipe';
+import { LocalDatePipe } from '../pipes/local-date.pipe';
 
 @Component({
   selector: 'app-task-card',
   templateUrl: './task-card.component.html',
   styleUrls: ['./task-card.component.scss'],
   standalone: true,
-  // Importamos los shared components que creamos antes para usarlos aquí dentro
-  imports: [CommonModule, IonicModule, PriorityBadgeComponent, TagPillComponent]
+  imports: [CommonModule, IonIcon, TranslatePipe, LocalDatePipe]
 })
 export class TaskCardComponent {
   @Input() task!: Task;
+  @Input() showSwipeHint = false;
 
-  @ViewChild('cardElement', { static: true }) cardElement!: ElementRef;
+  @Output() tap = new EventEmitter<string>();
 
-  constructor(private animation: AnimationService) {}
-
-  // Getter útil para saber si debemos renderizar la columna de la foto
-  get hasPhoto(): boolean {
-    return !!(this.task?.photos && this.task.photos.length > 0);
+  get priorityColor(): string {
+    const colors: Record<Priority, string> = {
+      high: 'var(--app-danger)',
+      medium: 'var(--app-warning)',
+      low: 'var(--app-success)'
+    };
+    return colors[this.task.priority] || colors['medium'];
   }
 
-  // Método público por si necesitas detonar la animación de volteo desde afuera
-  flip() {
-    this.animation.flipCard(this.cardElement.nativeElement);
+  get isOverdue(): boolean {
+    return !this.task.completed && !!this.task.dueDate && new Date(this.task.dueDate) < new Date();
+  }
+
+  onTap() {
+    this.tap.emit(this.task.id);
   }
 }

@@ -1,13 +1,192 @@
-<ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>stats</ion-title>
-  </ion-toolbar>
-</ion-header>
+<ion-content class="stats-content" [fullscreen]="true">
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">stats</ion-title>
-    </ion-toolbar>
-  </ion-header>
+  <!-- HEADER -->
+  <div class="stats-header safe-area-top">
+    <h1 class="page-title">{{ 'stats.title' | translate }}</h1>
+    <p class="page-subtitle">{{ 'stats.subtitle' | translate: { n: completedThisMonth } }}</p>
+  </div>
+
+  <div class="stats-wrapper">
+
+    <!-- STREAK CARD (Estilo Duolingo - Interactivo) -->
+    <div class="streak-card app-card" (click)="onStreakTap()" [class.tap-active]="isStreakAnimating">
+      <div class="streak-info">
+        <span class="streak-label">{{ 'stats.streak' | translate }}</span>
+        <div class="streak-number">
+          <span class="days">{{ streakDisplay }}</span>
+          <span class="unit">{{ 'stats.days' | translate }}</span>
+        </div>
+        <div class="best-streak" *ngIf="bestStreak > streakDays">
+          <ion-icon name="trophy-outline"></ion-icon>
+          {{ 'stats.best' | translate: { n: bestStreak } }}
+        </div>
+      </div>
+      <div class="streak-flame">
+        <div class="flame-container" [class.animate]="streakDays > 0" [class.bounce]="isStreakAnimating">
+          <svg viewBox="0 0 64 80" class="flame-svg" aria-hidden="true">
+            <g class="logs">
+              <rect x="12" y="68" width="40" height="6" rx="3" fill="#8B4513"/>
+              <rect x="18" y="62" width="28" height="5" rx="2.5" fill="#A0522D"/>
+              <rect x="22" y="56" width="20" height="4" rx="2" fill="#CD853F"/>
+            </g>
+            <path class="flame-outer"
+              d="M32 56 C20 48, 16 36, 20 24 C22 18, 26 14, 32 8 C38 14, 42 18, 44 24 C48 36, 44 48, 32 56Z"
+              fill="#FF6B35"/>
+            <path class="flame-middle"
+              d="M32 50 C24 44, 22 36, 24 28 C26 24, 28 20, 32 16 C36 20, 38 24, 40 28 C42 36, 40 44, 32 50Z"
+              fill="#FF9500"/>
+            <path class="flame-inner"
+              d="M32 44 C28 40, 26 34, 28 28 C29 26, 30 24, 32 22 C34 24, 35 26, 36 28 C38 34, 36 40, 32 44Z"
+              fill="#FFEB3B"/>
+            <circle class="sparkle s1" cx="20" cy="20" r="2" fill="#FFD700"/>
+            <circle class="sparkle s2" cx="48" cy="16" r="1.5" fill="#FFD700"/>
+            <circle class="sparkle s3" cx="44" cy="28" r="1" fill="#FFD700"/>
+          </svg>
+          <div class="flame-glow" *ngIf="streakDays > 0"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- WEEKLY BAR CHART (Interactivo) -->
+    <div class="chart-card app-card">
+      <div class="card-header">
+        <h3 class="card-title">
+          <ion-icon name="bar-chart-outline"></ion-icon>
+          {{ 'stats.weekChart' | translate }}
+        </h3>
+        <span class="card-badge" *ngIf="selectedDay !== null">
+          {{ 'stats.onDay' | translate: { n: weeklyStats[selectedDay].completed, day: dayLabel(weeklyStats[selectedDay].date, true) } }}
+        </span>
+      </div>
+      <div class="bar-chart">
+        <div
+          class="bar-column"
+          *ngFor="let day of weeklyStats; let i = index"
+          [class.active]="selectedDay === i"
+          [class.today]="i === todayIndex"
+          (click)="onBarTap(i)">
+          <div class="bar-tooltip" *ngIf="selectedDay === i">
+            <span class="tooltip-count">{{ day.completed }}</span>
+            <span class="tooltip-label">{{ 'stats.tasks' | translate }}</span>
+          </div>
+          <div class="bar-wrapper">
+            <div
+              class="bar"
+              #animatedBar
+              [style.height.%]="getBarHeight(day.completed)"
+              [class.empty]="day.completed === 0"
+              [class.today-bar]="i === todayIndex">
+            </div>
+          </div>
+          <span class="bar-label">{{ dayLabel(day.date) }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- COMPLETION RATE (Donut Animado) -->
+    <div class="chart-card app-card">
+      <h3 class="card-title">
+        <ion-icon name="checkmark-circle-outline"></ion-icon>
+        {{ 'stats.completionRate' | translate }}
+      </h3>
+      <div class="completion-row">
+        <div class="donut-chart">
+          <svg viewBox="0 0 100 100" class="donut-svg" aria-hidden="true">
+            <circle cx="50" cy="50" r="40"
+              fill="none"
+              stroke="var(--app-border)"
+              stroke-width="10"/>
+            <circle cx="50" cy="50" r="40"
+              fill="none"
+              stroke="url(#donutGradient)"
+              stroke-width="10"
+              stroke-linecap="round"
+              [attr.stroke-dasharray]="circumference"
+              [attr.stroke-dashoffset]="strokeOffset"
+              class="donut-progress"
+              transform="rotate(-90 50 50)"/>
+            <defs>
+              <linearGradient id="donutGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" style="stop-color:#FF6B35"/>
+                <stop offset="100%" style="stop-color:#FF9500"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          <div class="donut-text">
+            <span class="percentage">{{ completionDisplay }}%</span>
+          </div>
+          <div class="donut-pulse" *ngIf="completionRate >= 80"></div>
+        </div>
+        <div class="completion-info">
+          <div class="stat-row">
+            <span class="completed-count">{{ completedThisMonth }}</span>
+            <span class="divider">/</span>
+            <span class="total-count">{{ totalThisMonth }}</span>
+          </div>
+          <span class="period-label">{{ 'stats.completed' | translate }}</span>
+          <div class="momentum-badge" *ngIf="completionRate >= 75">
+            <ion-icon name="flame-outline"></ion-icon>
+            {{ 'stats.onFire' | translate }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- POR PRIORIDAD (barras de progreso animadas) -->
+    <div class="chart-card app-card" *ngIf="priorityStats.length > 0">
+      <h3 class="card-title">
+        <ion-icon name="flag-outline"></ion-icon>
+        {{ 'stats.byPriority' | translate }}
+      </h3>
+      <div class="category-list">
+        <div
+          class="category-item"
+          *ngFor="let stat of priorityStats"
+          [style.--cat-color]="stat.color">
+          <div class="category-header">
+            <div class="cat-icon-wrapper" [style.background]="stat.color + '20'">
+              <ion-icon [name]="stat.icon" [style.color]="stat.color"></ion-icon>
+            </div>
+            <div class="cat-info">
+              <span class="cat-name">{{ 'priority.' + stat.priority | translate }}</span>
+              <span class="cat-percentage">{{ getPercentage(stat.completed, stat.total) }}%</span>
+            </div>
+            <span class="cat-count">{{ stat.completed }}/{{ stat.total }}</span>
+          </div>
+          <div class="progress-track">
+            <div
+              class="progress-fill"
+              #progressFill
+              [style.width.%]="getPercentage(stat.completed, stat.total)"
+              [style.background-color]="stat.color">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACHIEVEMENTS (Minimalista) -->
+    <div class="chart-card app-card achievements-card" *ngIf="hasUnlockedAchievements">
+      <h3 class="card-title">
+        <ion-icon name="trophy-outline"></ion-icon>
+        {{ 'stats.achievements' | translate }}
+      </h3>
+      <div class="achievements-grid">
+        <div
+          class="achievement-item"
+          *ngFor="let ach of achievements"
+          [class.unlocked]="ach.unlocked"
+          [class.locked]="!ach.unlocked">
+          <div class="achievement-icon">{{ ach.icon }}</div>
+          <span class="achievement-label">{{ ach.labelKey | translate }}</span>
+          <div class="achievement-shine" *ngIf="ach.unlocked"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Spacer para tab bar -->
+    <div class="bottom-spacer"></div>
+
+  </div>
+
 </ion-content>

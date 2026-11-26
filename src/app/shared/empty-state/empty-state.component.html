@@ -1,21 +1,15 @@
-<div class="empty-state-container">
-
-  <!-- Ilustración / Ícono -->
-  <div class="illustration">
+<div class="empty-state">
+  <div class="empty-icon">
     <ion-icon [name]="icon"></ion-icon>
   </div>
-
-  <!-- Textos -->
-  <h3 class="title">{{ title }}</h3>
-  <p class="message">{{ message }}</p>
-
-  <!-- Botón de acción opcional -->
+  <h3 class="empty-title">{{ title }}</h3>
+  <p class="empty-message">{{ message }}</p>
   <ion-button
     *ngIf="actionText"
-    class="action-btn"
     fill="clear"
+    class="action-btn"
     (click)="onAction()">
+    <ion-icon name="add-circle-outline" slot="start"></ion-icon>
     {{ actionText }}
   </ion-button>
-
 </div>

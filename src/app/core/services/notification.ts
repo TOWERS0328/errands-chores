@@ -1,164 +1,127 @@
-import { Injectable } from '@angular/core';
-import { LocalNotifications } from '@capacitor/local-notifications';
+import { Injectable, inject } from '@angular/core';
 import { Task } from '../models/task.model';
+import { LanguageService } from './language';
 
+export type NotificationState = 'granted' | 'denied' | 'prompt' | 'unsupported';
+
+/**
+ * Recordatorios de tareas con la Web Notifications API.
+ *
+ * Limitación de la web: sin un servidor de push, los recordatorios se programan
+ * con temporizadores, así que solo se disparan mientras la app está abierta o en
+ * segundo plano. Al abrir la app se reprograman todos los pendientes.
+ */
 @Injectable({
   providedIn: 'root'
 })
 export class NotificationService {
+  private language = inject(LanguageService);
 
-  constructor() {
-    this.initialize();
+  private readonly ENABLED_KEY = 'notifications_enabled';
+  private readonly ASKED_KEY = 'notifications_asked';
+  /** setTimeout no admite retrasos mayores a ~24.8 días. */
+  private readonly MAX_DELAY = 2_147_483_647;
+
+  private timers = new Map<string, ReturnType<typeof setTimeout>>();
+
+  get isSupported(): boolean {
+    return typeof window !== 'undefined' && 'Notification' in window;
   }
 
-  async initialize() {
-    // 1. Solicitar permisos al usuario (Obligatorio en iOS y Android 13+)
-    const permissions = await LocalNotifications.requestPermissions();
-    if (permissions.display !== 'granted') {
-      console.warn('Permisos de notificación denegados');
-      return;
+  getState(): NotificationState {
+    if (!this.isSupported) return 'unsupported';
+    const permission = Notification.permission;
+    return permission === 'default' ? 'prompt' : permission;
+  }
+
+  /** Permiso concedido y no desactivado por el usuario dentro de la app. */
+  isEnabled(): boolean {
+    return this.getState() === 'granted' && localStorage.getItem(this.ENABLED_KEY) !== 'false';
+  }
+
+  /** Si ya se le preguntó al usuario (para no insistir al guardar cada tarea). */
+  get hasAsked(): boolean {
+    return localStorage.getItem(this.ASKED_KEY) === 'true';
+  }
+
+  markAsked(): void {
+    localStorage.setItem(this.ASKED_KEY, 'true');
+  }
+
+  async requestPermission(): Promise<boolean> {
+    if (!this.isSupported) return false;
+    this.markAsked();
+    const result = await Notification.requestPermission();
+    const granted = result === 'granted';
+    if (granted) {
+      localStorage.setItem(this.ENABLED_KEY, 'true');
     }
+    return granted;
+  }
 
-    // 2. Registrar los tipos de acciones para que aparezcan los botones
-    // en la notificación del lock screen (Completar / Posponer)
-    await LocalNotifications.registerActionTypes({
-      types: [
-        {
-          id: 'TASK_ACTIONS',
-          actions: [
-            {
-              id: 'complete',
-              title: '✓ Completar',
-              destructive: false,
-              foreground: true // Abre la app o ejecuta en segundo plano
-            },
-            {
-              id: 'snooze',
-              title: '⏱ Posponer',
-              destructive: true,
-              foreground: false
-            }
-          ]
+  disable(): void {
+    localStorage.setItem(this.ENABLED_KEY, 'false');
+    this.cancelAll();
+  }
+
+  /** Reprograma los recordatorios de todas las tareas pendientes. */
+  syncAll(tasks: Task[]): void {
+    this.cancelAll();
+    tasks.forEach(task => this.schedule(task));
+  }
+
+  schedule(task: Task): void {
+    this.cancel(task.id);
+    if (!this.isEnabled() || task.completed || !task.dueDate) return;
+
+    const delay = new Date(task.dueDate).getTime() - Date.now();
+    if (delay <= 0 || delay > this.MAX_DELAY) return;
+
+    this.timers.set(task.id, setTimeout(() => this.show(task), delay));
+  }
+
+  cancel(taskId: string): void {
+    const timer = this.timers.get(taskId);
+    if (timer !== undefined) {
+      clearTimeout(timer);
+      this.timers.delete(taskId);
+    }
+  }
+
+  cancelAll(): void {
+    this.timers.forEach(timer => clearTimeout(timer));
+    this.timers.clear();
+  }
+
+  private async show(task: Task): Promise<void> {
+    this.timers.delete(task.id);
+    if (!this.isEnabled()) return;
+
+    const title = this.language.translate('notif.reminderTitle');
+    const options: NotificationOptions = {
+      body: this.language.translate('notif.reminderBody', { title: task.title }),
+      icon: 'icons/icon-192x192.png',
+      badge: 'icons/icon-192x192.png',
+      tag: task.id,
+      data: {
+        taskId: task.id,
+        // Angular service worker: al tocar la notificación, enfocar/abrir la app
+        onActionClick: {
+          default: { operation: 'focusLastFocusedOrOpen', url: '/tabs/home' }
         }
-      ]
-    });
-
-    // 3. Escuchar las acciones de los botones de la notificación
-    LocalNotifications.addListener('localNotificationActionPerformed', (notificationAction) => {
-      const taskId = notificationAction.notification.extra?.taskId;
-
-      if (notificationAction.actionId === 'complete') {
-        // Aquí llamarás a tu TaskService para marcarla como completada
-        console.log(`Tarea ${taskId} completada desde la notificación`);
-      } else if (notificationAction.actionId === 'snooze') {
-        // Por defecto posponemos 1 hora (60 minutos)
-        this.snoozeReminder(taskId, 60);
       }
-    });
-  }
+    };
 
-  /**
-   * Programa el recordatorio principal de una tarea basándose en su configuración
-   */
-  async scheduleTaskReminder(task: Task) {
-    if (!task.reminder.enabled || !task.reminder.time) return;
-
-    const scheduleDate = new Date(task.reminder.time);
-
-    // Convertir tu string de repetición al enum de Capacitor
-    let every: 'minute' | 'hour' | 'day' | 'week' | 'month' | 'year' | undefined;
-    if (task.reminder.repeat === 'daily') every = 'day';
-    if (task.reminder.repeat === 'weekly') every = 'week';
-    if (task.reminder.repeat === 'monthly') every = 'month';
-
-    await LocalNotifications.schedule({
-      notifications: [
-        {
-          // Necesitamos un ID numérico para el plugin de notificaciones
-          id: this.generateNumericId(task.id),
-          title: task.title,
-          body: task.description || 'Tienes una tarea pendiente',
-          schedule: {
-            at: scheduleDate,
-            every: every,
-            allowWhileIdle: true // Asegura que suene aunque el teléfono esté en Doze mode
-          },
-          actionTypeId: 'TASK_ACTIONS',
-          extra: { taskId: task.id },
-          sound: 'beep.wav', // Puedes añadir un sonido personalizado en la carpeta res/raw de Android
-          smallIcon: 'ic_stat_icon_config_sample' // Ícono transparente nativo
-        }
-      ]
-    });
-  }
-
-  /**
-   * Pospone una notificación sumando minutos a la fecha actual
-   */
-  async snoozeReminder(taskId: string, minutes: number) {
-    const numericId = this.generateNumericId(taskId);
-
-    // Primero cancelamos la anterior por si acaso
-    await this.cancelReminder(taskId);
-
-    const snoozeDate = new Date();
-    snoozeDate.setMinutes(snoozeDate.getMinutes() + minutes);
-
-    await LocalNotifications.schedule({
-      notifications: [
-        {
-          id: numericId,
-          title: 'Recordatorio pospuesto',
-          body: 'Revisar tarea',
-          schedule: { at: snoozeDate, allowWhileIdle: true },
-          actionTypeId: 'TASK_ACTIONS',
-          extra: { taskId: taskId }
-        }
-      ]
-    });
-  }
-
-  /**
-   * Cancela el recordatorio de una tarea (ej. si el usuario la borra o la completa antes)
-   */
-  async cancelReminder(taskId: string) {
-    await LocalNotifications.cancel({
-      notifications: [{ id: this.generateNumericId(taskId) }]
-    });
-  }
-
-  /**
-   * Programa el "Resumen Diario" silencioso a las 8:00 AM
-   */
-  async scheduleDailySummary(pendingCount: number) {
-    const summaryDate = new Date();
-    summaryDate.setHours(8, 0, 0, 0);
-    if (summaryDate.getTime() < new Date().getTime()) {
-      summaryDate.setDate(summaryDate.getDate() + 1);
+    try {
+      // En Android/Chrome las notificaciones deben mostrarse desde el service worker.
+      const registration = await navigator.serviceWorker?.getRegistration();
+      if (registration) {
+        await registration.showNotification(title, options);
+      } else {
+        new Notification(title, options);
+      }
+    } catch {
+      // El navegador rechazó la notificación; no hay nada más que hacer.
     }
-
-    await LocalNotifications.schedule({
-      notifications: [
-        {
-          id: 999999, // ID reservado para el resumen
-          title: 'Resumen Diario',
-          body: `Tienes ${pendingCount} tareas pendientes para hoy.`,
-          schedule: { at: summaryDate, every: 'day' },
-          sound: undefined, // Notificación silenciosa
-        }
-      ]
-    });
-  }
-
-  /**
-   * Utilidad para convertir el UUID (string) de tu tarea a un ID numérico (requerido por Capacitor)
-   */
-  private generateNumericId(uuid: string): number {
-    let hash = 0;
-    for (let i = 0; i < uuid.length; i++) {
-      hash = (hash << 5) - hash + uuid.charCodeAt(i);
-      hash |= 0;
-    }
-    return Math.abs(hash);
   }
 }

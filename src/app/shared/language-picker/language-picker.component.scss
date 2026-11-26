@@ -1,0 +1,40 @@
+.picker-content {
+  --background: var(--app-bg);
+}
+
+.language-list {
+  background: transparent;
+  padding: 8px 0;
+
+  ion-item {
+    --background: transparent;
+    --padding-start: 20px;
+    --padding-end: 20px;
+    --min-height: 56px;
+    --border-color: var(--app-border);
+
+    &.selected {
+      --background: var(--app-primary-light);
+
+      ion-label {
+        color: var(--app-primary);
+        font-weight: 600;
+      }
+    }
+
+    .flag {
+      font-size: 24px;
+      margin-right: 16px;
+    }
+
+    ion-label {
+      font-size: var(--text-base);
+      color: var(--app-text);
+    }
+
+    ion-icon {
+      font-size: 20px;
+      color: var(--app-primary);
+    }
+  }
+}

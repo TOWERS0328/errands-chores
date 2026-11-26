@@ -1,25 +1,21 @@
 import { Routes } from '@angular/router';
-import { OnboardingGuard } from './core/guards/onboarding-guard';
+import { onboardingGuard, skipOnboardingGuard } from './core/guards/onboarding-guard';
 
 export const routes: Routes = [
   {
     path: '',
     redirectTo: 'tabs/home',
-    pathMatch: 'full',
+    pathMatch: 'full'
   },
   {
     path: 'onboarding',
+    canActivate: [skipOnboardingGuard],
     loadComponent: () => import('./pages/onboarding/onboarding.page').then(m => m.OnboardingPage)
   },
   {
-    path: 'task-detail',
-    loadComponent: () => import('./pages/task-detail/task-detail.page').then(m => m.TaskDetailPage)
-  },
-  {
-    // RUTA PADRE DE LAS PESTAÑAS
     path: 'tabs',
     loadComponent: () => import('./pages/tabs/tabs.page').then(m => m.TabsPage),
-    canActivate: [OnboardingGuard], // Protegemos el acceso a toda la app desde aquí
+    canActivate: [onboardingGuard],
     children: [
       {
         path: 'home',
@@ -39,9 +35,13 @@ export const routes: Routes = [
       },
       {
         path: '',
-        redirectTo: '/tabs/home',
+        redirectTo: 'home',
         pathMatch: 'full'
       }
     ]
+  },
+  {
+    path: '**',
+    redirectTo: 'tabs/home'
   }
 ];

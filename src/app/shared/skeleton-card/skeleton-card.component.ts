@@ -1,14 +1,11 @@
 import { Component } from '@angular/core';
-import { IonicModule } from '@ionic/angular';
-import { CommonModule } from '@angular/common';
+import { IonIcon } from '@ionic/angular/standalone';
 
 @Component({
   selector: 'app-skeleton-card',
   templateUrl: './skeleton-card.component.html',
   styleUrls: ['./skeleton-card.component.scss'],
   standalone: true,
-  imports: [IonicModule, CommonModule]
+  imports: [IonIcon]
 })
-export class SkeletonCardComponent {
-  constructor() {}
-}
+export class SkeletonCardComponent {}

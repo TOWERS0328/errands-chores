@@ -1,51 +1,50 @@
-.empty-state-container {
+.empty-state {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  height: 100%;
-  min-height: 300px;
-  padding: 32px;
+  padding: 48px 24px;
   text-align: center;
 
-  .illustration {
-    width: 120px;
-    height: 120px;
-    border-radius: 50%;
-    /* Usa el color de superficie (surface) definido en tus temas */
-    background: var(--ion-color-surface, #F5F5F5);
+  .empty-icon {
+    width: 80px;
+    height: 80px;
+    border-radius: var(--radius-2xl);
+    background: var(--app-primary-light);
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-bottom: 24px;
+    margin-bottom: 20px;
 
     ion-icon {
-      font-size: 64px;
-      /* Color gris suave para que no compita visualmente con las tareas */
-      color: var(--ion-color-step-400, #A0A0A0);
+      font-size: 40px;
+      color: var(--app-primary);
     }
   }
 
-  .title {
-    font-size: 18px;
-    font-weight: 500;
-    color: var(--ion-text-color, #1A1A1A);
+  .empty-title {
+    font-size: var(--text-xl);
+    font-weight: 700;
+    color: var(--app-text);
     margin: 0 0 8px 0;
   }
 
-  .message {
-    font-size: 13px;
-    color: var(--ion-color-step-600, #6B6B6B);
+  .empty-message {
+    font-size: var(--text-base);
+    color: var(--app-text-secondary);
     margin: 0 0 24px 0;
     line-height: 1.5;
-    max-width: 260px;
+    max-width: 280px;
   }
 
   .action-btn {
-    --color: var(--ion-color-primary, #534AB7);
-    font-weight: 500;
-    font-size: 15px;
-    letter-spacing: 0;
-    text-transform: none; /* Mantener la tipografía limpia sin mayúsculas forzadas */
+    --color: var(--app-primary);
+    --ripple-color: var(--app-primary-light);
+    font-size: var(--text-base);
+    font-weight: 600;
+
+    ion-icon {
+      font-size: 20px;
+    }
   }
 }

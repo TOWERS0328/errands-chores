@@ -1,26 +1,15 @@
-import { Injectable } from '@angular/core';
-import { CanActivate, Router } from '@angular/router';
-import { Preferences } from '@capacitor/preferences';
+import { inject } from '@angular/core';
+import { CanActivateFn, Router } from '@angular/router';
+import { AppSettingsService } from '../services/app-settings';
 
-@Injectable({
-  providedIn: 'root'
-})
-export class OnboardingGuard implements CanActivate {
+/** Envía al onboarding la primera vez; después deja pasar directo a la app. */
+export const onboardingGuard: CanActivateFn = () => {
+  const settings = inject(AppSettingsService);
+  return settings.hasSeenOnboarding || inject(Router).createUrlTree(['/onboarding']);
+};
 
-  constructor(private router: Router) {}
-
-  async canActivate(): Promise<boolean> {
-    // Verificamos en el almacenamiento nativo si ya completó el onboarding
-    const { value } = await Preferences.get({ key: 'hasSeenOnboarding' });
-
-    if (value === 'true') {
-      // Si ya lo vio, le permitimos el paso a la ruta (ej. Home)
-      return true;
-    } else {
-      // Si es la primera vez (value es null), lo enviamos a la pantalla de Onboarding
-      // Usamos replaceUrl para que no pueda volver atrás con el botón de retroceso de Android
-      this.router.navigateByUrl('/onboarding', { replaceUrl: true });
-      return false;
-    }
-  }
-}
+/** Si el onboarding ya se completó, salta a la app en lugar de mostrarlo otra vez. */
+export const skipOnboardingGuard: CanActivateFn = () => {
+  const settings = inject(AppSettingsService);
+  return !settings.hasSeenOnboarding || inject(Router).createUrlTree(['/tabs/home']);
+};

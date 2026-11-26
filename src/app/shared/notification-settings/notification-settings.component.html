@@ -1,0 +1,50 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-title>{{ 'notif.title' | translate }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="dismiss()">{{ 'common.done' | translate }}</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="notification-content">
+  <div class="settings-wrapper">
+
+    <!-- Toggle principal -->
+    <div class="toggle-card">
+      <ion-item lines="none">
+        <ion-icon name="notifications-outline" slot="start" color="primary"></ion-icon>
+        <ion-label>
+          <h2>{{ 'notif.toggle' | translate }}</h2>
+          <p>{{ 'notif.toggleDesc' | translate }}</p>
+        </ion-label>
+        <ion-toggle
+          [checked]="isEnabled"
+          (ionChange)="toggleNotifications($event)"
+          [disabled]="isUnsupported">
+        </ion-toggle>
+      </ion-item>
+    </div>
+
+    <div class="info-text" *ngIf="isUnsupported">
+      <ion-icon name="information-circle-outline"></ion-icon>
+      <p>{{ 'notif.unsupported' | translate }}</p>
+    </div>
+
+    <div class="info-text" *ngIf="!isUnsupported && state === 'denied'">
+      <ion-icon name="information-circle-outline"></ion-icon>
+      <p>{{ 'notif.deniedMsg' | translate }}</p>
+    </div>
+
+    <div class="info-text" *ngIf="!isUnsupported && state !== 'denied' && !isEnabled">
+      <ion-icon name="information-circle-outline"></ion-icon>
+      <p>{{ 'notif.info' | translate }}</p>
+    </div>
+
+    <div class="info-text" *ngIf="isEnabled">
+      <ion-icon name="information-circle-outline"></ion-icon>
+      <p>{{ 'notif.webLimit' | translate }}</p>
+    </div>
+
+  </div>
+</ion-content>

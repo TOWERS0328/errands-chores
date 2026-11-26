@@ -1,69 +1,192 @@
-<ion-content class="flat-content">
+<ion-content class="calendar-content" [fullscreen]="true">
 
-  <!-- CABECERA DEL CALENDARIO (Mes y Flechas) -->
-  <div class="calendar-header">
-    <h2 class="month-title">{{ viewDate | date:'MMMM yyyy' }}</h2>
+  <!-- HEADER: Mes, navegación y búsqueda -->
+  <div class="calendar-header safe-area-top">
+    <div class="header-top">
+      <h2 class="month-title">{{ viewDate | localDate:'monthYear' }}</h2>
 
-    <div class="nav-buttons">
-      <button class="icon-btn" (click)="prevMonth()" aria-label="f">
-        <ion-icon name="chevron-back-outline"></ion-icon>
-      </button>
-      <button class="icon-btn" (click)="nextMonth()" aria-label="e">
-        <ion-icon name="chevron-forward-outline"></ion-icon>
-      </button>
+      <div class="header-actions">
+        <!-- Botón de búsqueda -->
+        <button type="button" class="icon-btn search-toggle" (click)="toggleSearch()" [attr.aria-label]="'calendar.searchLabel' | translate" [attr.aria-expanded]="showSearch">
+          <ion-icon name="search-outline"></ion-icon>
+        </button>
+
+        <div class="nav-buttons">
+          <button type="button" class="icon-btn" (click)="prevMonth()" [attr.aria-label]="'calendar.prevMonth' | translate">
+            <ion-icon name="chevron-back-outline"></ion-icon>
+          </button>
+          <button type="button" class="icon-btn" (click)="nextMonth()" [attr.aria-label]="'calendar.nextMonth' | translate">
+            <ion-icon name="chevron-forward-outline"></ion-icon>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Barra de búsqueda (expandible) -->
+    <div class="search-bar" [class.active]="showSearch">
+      <ion-searchbar
+        [value]="searchQuery"
+        (ionInput)="onSearchChange($event)"
+        [placeholder]="'calendar.search' | translate"
+        [debounce]="300"
+        show-clear-button="always"
+        (ionClear)="clearSearch()">
+      </ion-searchbar>
     </div>
   </div>
 
   <!-- CUADRÍCULA DEL CALENDARIO -->
   <div class="calendar-wrapper">
-    <!-- Fila de los días (Sun, Mon, Tue...) -->
+    <!-- Días de la semana -->
     <div class="weekdays-row">
       <span *ngFor="let day of weekDays">{{ day }}</span>
     </div>
 
-    <!-- Matriz de días -->
+    <!-- Grid de días -->
     <div class="days-grid">
       <button
         *ngFor="let day of calendarGrid"
+        type="button"
         class="day-cell"
         [class.other-month]="!day.isCurrentMonth"
         [class.is-today]="day.isToday"
         [class.selected]="day.isSelected"
+        [class.has-tasks]="day.hasTasks"
+        [attr.aria-pressed]="day.isSelected"
         (click)="selectDay(day)">
 
-        <span class="day-number">{{ day.date | date:'d' }}</span>
+        <span class="day-number">{{ day.date.getDate() }}</span>
 
-        <!-- El puntito indicador de tareas (Dot) -->
-        <div class="task-dot" *ngIf="day.hasTasks"></div>
+        <!-- Indicador de tareas (múltiples puntos si hay varias) -->
+        <div class="task-indicators" *ngIf="day.hasTasks">
+          <div class="task-dot" *ngIf="day.taskCount > 0"></div>
+          <div class="task-dot completed" *ngIf="day.completedCount > 0"></div>
+          <span class="task-count" *ngIf="day.taskCount > 2">{{ day.taskCount }}</span>
+        </div>
       </button>
     </div>
   </div>
 
-  <!-- LISTA DE AGENDA -->
-  <div class="agenda-section">
-    <!-- Título de la agenda (Ej: Friday, May 1) -->
-    <h3 class="agenda-title">{{ selectedDate | date:'EEEE, MMMM d' }}</h3>
+  <!-- SECCIÓN INFERIOR: Historial o Detalle del día -->
+  <div class="bottom-section">
 
-    <!-- Si no hay tareas ese día -->
-    <app-empty-state
-      *ngIf="agendaTasks.length === 0"
-      icon="calendar-clear-outline"
-      title="A clear schedule"
-      message="No tasks scheduled for this day.">
-    </app-empty-state>
+    <!-- MODO HISTORIAL (sin día seleccionado) -->
+    <ng-container *ngIf="viewMode === 'history'">
+      <div class="section-header">
+        <h3 class="section-title">{{ 'calendar.history' | translate }}</h3>
+        <ion-button fill="clear" class="today-btn" (click)="goToToday()">
+          <ion-icon name="today-outline" slot="start"></ion-icon>
+          {{ 'calendar.today' | translate }}
+        </ion-button>
+      </div>
 
-    <!-- Lista de tareas -->
-    <div class="agenda-list" *ngIf="agendaTasks.length > 0">
-      <app-swipe-actions
-        *ngFor="let task of agendaTasks"
-        (swipeComplete)="completeTask(task.id)"
-        (swipePostpone)="postponeTask(task.id)"
-        (swipeDelete)="deleteTask(task.id)">
+      <!-- Filtros de prioridad -->
+      <div class="priority-filters">
+        <button
+          type="button"
+          class="filter-chip"
+          [class.active]="activePriorityFilter === 'all'"
+          (click)="setPriorityFilter('all')">
+          {{ 'calendar.all' | translate }}
+        </button>
+        <button
+          *ngFor="let p of ['high', 'medium', 'low']"
+          type="button"
+          class="filter-chip {{ p }}"
+          [class.active]="activePriorityFilter === p"
+          (click)="setPriorityFilter($any(p))">
+          <span class="dot"></span> {{ 'priority.' + p | translate }}
+        </button>
+      </div>
 
-        <app-task-card [task]="task"></app-task-card>
+      <!-- Lista de tareas del historial -->
+      <div class="history-list" *ngIf="filteredTasks.length > 0">
+        <div
+          *ngFor="let task of filteredTasks; trackBy: trackById"
+          class="history-item"
+          [style.--priority-color]="getPriorityColor(task.priority)"
+          (click)="openCreateTask(task)">
 
-      </app-swipe-actions>
-    </div>
+          <div class="item-time">
+            <span class="time">{{ formatTaskTime(task.dueDate) }}</span>
+            <span class="date">{{ getTaskDateLabel(task.dueDate) || (task.dueDate | localDate:'dayShort') }}</span>
+          </div>
+
+          <div class="item-content">
+            <h4 class="item-title">{{ task.title }}</h4>
+            <p class="item-desc" *ngIf="task.description">{{ task.description }}</p>
+          </div>
+
+          <div class="item-priority" [style.background]="getPriorityColor(task.priority)">
+            {{ 'priority.' + task.priority | translate }}
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty state del historial -->
+      <app-empty-state
+        *ngIf="filteredTasks.length === 0"
+        icon="search-outline"
+        [title]="(searchQuery ? 'calendar.noMatches' : 'calendar.noTasksYet') | translate"
+        [message]="(searchQuery ? 'calendar.tryDifferent' : 'calendar.createFirst') | translate"
+        [actionText]="'calendar.addTask' | translate"
+        (action)="openCreateTask()">
+      </app-empty-state>
+    </ng-container>
+
+    <!-- MODO DETALLE DEL DÍA (día seleccionado) -->
+    <ng-container *ngIf="viewMode === 'day-detail' && selectedDate">
+      <div class="section-header">
+        <h3 class="section-title">{{ selectedDate | localDate:'dayLong' }}</h3>
+        <button type="button" class="back-btn" (click)="clearSelection()">
+          <ion-icon name="close-outline"></ion-icon>
+          {{ 'calendar.back' | translate }}
+        </button>
+      </div>
+
+      <!-- Resumen del día -->
+      <div class="day-summary" *ngIf="agendaTasks.length > 0">
+        <div class="summary-card">
+          <span class="summary-number">{{ agendaTasks.length }}</span>
+          <span class="summary-label">{{ 'calendar.tasks' | translate }}</span>
+        </div>
+        <div class="summary-card completed">
+          <span class="summary-number">{{ getCompletedCount() }}</span>
+          <span class="summary-label">{{ 'calendar.doneCount' | translate }}</span>
+        </div>
+      </div>
+
+      <!-- Lista de tareas del día (swipeable) -->
+      <div class="agenda-list" *ngIf="agendaTasks.length > 0">
+        <app-swipe-actions
+          *ngFor="let task of agendaTasks; let last = last; trackBy: trackById"
+          (swipeComplete)="completeTask(task.id)"
+          (swipePostpone)="postponeTask(task.id)"
+          (swipeDelete)="deleteTask(task.id)">
+
+          <app-task-card
+            [task]="task"
+            [showSwipeHint]="last"
+            (tap)="openCreateTask(task)">
+          </app-task-card>
+
+        </app-swipe-actions>
+      </div>
+
+      <!-- Empty state del día -->
+      <app-empty-state
+        *ngIf="agendaTasks.length === 0"
+        icon="calendar-clear-outline"
+        [title]="'calendar.clearSchedule' | translate"
+        [message]="'calendar.noTasks' | translate"
+        [actionText]="'calendar.addTask' | translate"
+        (action)="openCreateTask()">
+      </app-empty-state>
+    </ng-container>
+
   </div>
+
+  <!-- Spacer para tab bar -->
+  <div class="bottom-spacer"></div>
 
 </ion-content>

@@ -1,0 +1,120 @@
+# Errands & Chores: documentación del proyecto
+
+**Versión**: 1.0.0 · **Tipo**: PWA (Progressive Web App)
+
+## Resumen
+
+| Aspecto | Detalle |
+|---|---|
+| Framework | Ionic 8 + Angular 20 (standalone, `@ionic/angular/standalone`) |
+| Plataforma | Web / PWA instalable (Angular Service Worker) |
+| Almacenamiento | IndexedDB vía `@ionic/storage-angular` (tareas) + `localStorage` (preferencias) |
+| Idiomas | Español e inglés (detecta el idioma del navegador la primera vez) |
+| Temas | 5: Claro, Oscuro, Rosé, Bosque, Latte |
+| APIs web | Notifications, Vibration, File input + Canvas (fotos), `beforeinstallprompt` |
+
+## Estructura
+
+```
+src/
+├── main.ts                     Bootstrap, service worker, migración de datos de la versión Capacitor
+├── index.html                  Metadatos PWA (manifest, theme-color, iOS)
+├── global.scss / theme/        Estilos globales y variables de los 5 temas
+└── app/
+    ├── app.component.ts        <ion-app>, registro de íconos usados, init de PWA
+    ├── app.routes.ts           Rutas + guards de onboarding
+    ├── core/
+    │   ├── guards/onboarding-guard.ts   onboardingGuard / skipOnboardingGuard
+    │   ├── models/task.model.ts         Task, Priority, Tag
+    │   └── services/
+    │       ├── task.ts              CRUD de tareas (BehaviorSubject + IndexedDB)
+    │       ├── task-actions.ts      Completar / posponer / eliminar con toast "Deshacer"
+    │       ├── task-modal.service.ts Abre el formulario de crear/editar
+    │       ├── storage.ts           Persistencia en IndexedDB
+    │       ├── notification.ts      Recordatorios con la Notifications API
+    │       ├── language.ts          Traducciones en/es, locale y formatos de fecha
+    │       ├── theme.ts             Tema activo (data-theme en <body> + theme-color)
+    │       ├── app-settings.ts      Hora predeterminada, estado del onboarding
+    │       ├── photo.ts             Selección y compresión de fotos
+    │       ├── haptic.ts            Vibración (navigator.vibrate)
+    │       └── pwa.ts               Instalación y aviso de nuevas versiones
+    ├── pages/
+    │   ├── onboarding/   Bienvenida + elección de tema (solo la primera vez)
+    │   ├── tabs/         Barra inferior + botón flotante "+"
+    │   ├── home/         Tareas pendientes, filtros, panel de avisos
+    │   ├── calendar/     Calendario mensual, historial, búsqueda, modal del día
+    │   ├── stats/        Racha, semana, tasa de completado, por prioridad, logros
+    │   ├── settings/     Tema, notificaciones, hora predeterminada, idioma, instalar
+    │   └── create-task/  Formulario por pasos (crear y editar)
+    ├── shared/
+    │   ├── task-card/, swipe-actions/, empty-state/, skeleton-card/
+    │   ├── datetime-picker/        Hoja con ion-datetime (fecha u hora)
+    │   ├── language-picker/, notification-settings/
+    │   └── pipes/                  translate, localDate
+    └── testing/test-providers.ts   Providers comunes para las pruebas
+public/                         manifest.webmanifest, íconos, favicon
+ngsw-config.json                Caché del service worker
+```
+
+## Flujo principal
+
+1. **Primera visita** → `/onboarding` (elegir tema → "Comenzar"). Se guarda `hasSeenOnboarding` y las siguientes visitas entran directo a `/tabs/home`.
+2. **Crear tarea**: botón "+" → título → prioridad, fecha y hora (por defecto, la *hora predeterminada* de Ajustes) → fotos opcionales → guardar.
+3. **Editar**: tocar una tarjeta (inicio, calendario o modal del día) abre el formulario con los datos. Si la tarea está completada, permite "Marcar como pendiente".
+4. **Deslizar** una tarjeta (dedo o mouse): → completar · ← posponer un día · ←← eliminar. Cada acción muestra un toast con "Deshacer".
+5. **Avisos** (campana del inicio): tareas pendientes vencidas o que vencen hoy. "Limpiar" las oculta hasta que cambie su fecha.
+
+## Recordatorios (limitación de la web)
+
+`NotificationService` programa un `setTimeout` por tarea pendiente con fecha futura y al vencer muestra la notificación desde el service worker (`registration.showNotification`). Al abrir la app se reprograman todos.
+
+- Funcionan con la app **abierta o en segundo plano**. Con la app cerrada no llegan: haría falta un backend con Web Push (VAPID), que este proyecto no tiene.
+- El permiso se pide **una sola vez**, al guardar la primera tarea con fecha futura, o desde Ajustes → Notificaciones.
+- Al tocar la notificación se abre o enfoca la app (`onActionClick` del Angular Service Worker).
+
+## Datos
+
+| Dato | Dónde | Clave |
+|---|---|---|
+| Tareas (incluidas fotos en data URL) | IndexedDB (`_ionicstorage`) | `errands_tasks` |
+| Tema | localStorage | `selected-app-theme` |
+| Idioma | localStorage | `app_language` |
+| Onboarding visto | localStorage | `hasSeenOnboarding` |
+| Hora predeterminada | localStorage | `default_task_time` |
+| Notificaciones activadas / ya preguntado | localStorage | `notifications_enabled`, `notifications_asked` |
+| Avisos descartados | localStorage | `dismissed_alerts` |
+
+`main.ts` migra las claves `CapacitorStorage.*` de la versión anterior, así quien ya usaba la app conserva su tema y no vuelve a ver el onboarding.
+
+## Internacionalización
+
+- Todas las cadenas están en `core/services/language.ts` (diccionarios `EN` y `ES`).
+- En plantillas: `{{ 'clave' | translate }}` o `{{ 'clave' | translate: { n: 3 } }}`.
+- Fechas: `{{ fecha | localDate:'dayLong' }}` con formatos por idioma (`dayLong`, `dayShort`, `monthYear`, `dateTime`, `time`).
+- En español la semana empieza en lunes (calendario y gráfico semanal).
+
+Para agregar un texto: añade la clave en `EN` y en `ES` y úsala con el pipe.
+
+## Temas
+
+Variables CSS en `src/theme/variables.scss` y `src/global.scss`, seleccionadas con `body[data-theme="…"]`. `ThemeService` además actualiza `<meta name="theme-color">` para que la barra del sistema combine con el tema.
+
+## PWA
+
+- `ngsw-config.json`: precarga el shell de la app (JS/CSS/HTML) y cachea imágenes y fuentes de Google bajo demanda; la app funciona offline después de la primera visita.
+- `PwaService`: guarda el evento `beforeinstallprompt` para mostrar "Instalar app" en Ajustes, y avisa con un toast cuando hay una versión nueva ("Actualizar").
+- Íconos generados en `public/icons/` (normales y *maskable*) + `apple-touch-icon`.
+
+## Pruebas
+
+```bash
+npm test -- --watch=false --browsers=ChromeHeadless
+```
+
+Cubren: creación de cada página/componente, `TaskService` (crear, editar, completar, reabrir, eliminar/restaurar, posponer, persistencia), gestos de `SwipeActionsComponent` (un toque no ejecuta acciones; umbrales de completar, posponer y eliminar; el scroll vertical se ignora), `TaskCardComponent`, `LanguageService` y los guards de onboarding.
+
+## Ideas pendientes
+
+- Etiquetas/categorías (el modelo `Tag` existe pero no hay interfaz para crearlas).
+- Recordatorios con la app cerrada (requiere backend con Web Push).
+- Exportar e importar tareas (respaldo), ya que los datos viven solo en el dispositivo.

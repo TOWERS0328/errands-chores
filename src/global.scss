@@ -1,166 +1,468 @@
 /*
  * App Global CSS
  * ----------------------------------------------------------------------------
- * Put style rules here that you want to apply globally. These styles are for
- * the entire app and not just one component. Additionally, this file can be
- * used as an entry point to import other CSS/Sass files to be included in the
- * output CSS.
- * For more information on global stylesheets, visit the documentation:
- * https://ionicframework.com/docs/layout/global-stylesheets
  */
 
-/* Core CSS required for Ionic components to work properly */
+/* ==========================================
+   IMPORTS
+   ========================================== */
 @import "@ionic/angular/css/core.css";
-
-/* Basic CSS for apps built with Ionic */
 @import "@ionic/angular/css/normalize.css";
 @import "@ionic/angular/css/structure.css";
 @import "@ionic/angular/css/typography.css";
 @import "@ionic/angular/css/display.css";
-
-/* Optional CSS utils that can be commented out */
 @import "@ionic/angular/css/padding.css";
 @import "@ionic/angular/css/float-elements.css";
 @import "@ionic/angular/css/text-alignment.css";
 @import "@ionic/angular/css/text-transformation.css";
 @import "@ionic/angular/css/flex-utils.css";
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
-/**
- * Ionic Dark Mode
- * -----------------------------------------------------
- * For more info, please see:
- * https://ionicframework.com/docs/theming/dark-mode
- */
-
-/* @import "@ionic/angular/css/palettes/dark.always.css"; */
-/* @import "@ionic/angular/css/palettes/dark.class.css"; */
-@import '@ionic/angular/css/palettes/dark.system.css';
-/**
- * ==========================================
- * TIPOGRAFÍA GLOBAL (Inter / Sans-Serif)
- * ==========================================
- */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap');
-
+/* ==========================================
+   VARIABLES BASE
+   ========================================== */
 :root {
+  /* Font */
   --ion-font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Roboto', 'Helvetica Neue', sans-serif;
+
+  /* Safe areas */
+  --sat: env(safe-area-inset-top);
+  --sar: env(safe-area-inset-right);
+  --sab: env(safe-area-inset-bottom);
+  --sal: env(safe-area-inset-left);
+
+  /* Layout */
+  --app-tab-bar-height: 56px;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.06);
+  --shadow-lg: 0 8px 24px rgba(0,0,0,0.08);
+  --shadow-xl: 0 12px 32px rgba(0,0,0,0.1);
 }
 
-/**
- * ==========================================
- * TEMA 1: LIGHT (POR DEFECTO)
- * ==========================================
- */
-:root, body.light {
-  --ion-color-primary: #534AB7;
-  --ion-color-primary-rgb: 83,74,183;
-  --ion-color-primary-shade: #4941a1;
-  --ion-color-primary-tint: #645ccf;
+/* ==========================================
+   TEMAS
+   ========================================== */
 
-  --ion-background-color: #FFFFFF;
-  --ion-color-surface: #F5F5F5;
-
-  --ion-text-color: #1A1A1A;
-  --ion-color-step-600: #6B6B6B; /* Subtext */
-  --ion-color-step-500: #888888;
-  --ion-color-step-400: #A0A0A0;
-
-  --ion-color-border: rgba(0,0,0,0.1);
+/* TEMA 1: LIGHT (Por defecto) */
+:root, body[data-theme="light"] {
+  --app-bg: #FFFFFF;
+  --app-surface: #F5F5F5;
+  --app-surface-elevated: #FAFAFA;
+  --app-primary: #534AB7;
+  --app-primary-rgb: 83,74,183;
+  --app-primary-shade: #4941a1;
+  --app-primary-tint: #645ccf;
+  --app-primary-light: rgba(83,74,183,0.12);
+  --app-text: #1A1A1A;
+  --app-text-secondary: #6B6B6B;
+  --app-text-tertiary: #A0A0A0;
+  --app-text-inverse: #FFFFFF;
+  --app-border: rgba(0,0,0,0.08);
+  --app-border-strong: rgba(0,0,0,0.12);
+  --app-success: #34C759;
+  --app-warning: #FF9500;
+  --app-danger: #FF3B30;
+  --app-card-bg: #FFFFFF;
+  --app-input-bg: #F5F5F5;
 }
 
-/**
- * ==========================================
- * TEMA 2: DARK
- * ==========================================
- */
-body.dark {
-  --ion-color-primary: #7F77DD;
-  --ion-color-primary-rgb: 127,119,221;
-
-  --ion-background-color: #0E0E0E;
-  --ion-color-surface: #1C1C1E;
-
-  --ion-text-color: #F0F0F0;
-  --ion-color-step-600: #A0A0A0; /* Subtext */
-  --ion-color-step-500: #888888;
-  --ion-color-step-400: #6B6B6B;
-
-  --ion-color-border: rgba(255,255,255,0.1);
+/* TEMA 2: DARK */
+body[data-theme="dark"] {
+  --app-bg: #0E0E0E;
+  --app-surface: #1C1C1E;
+  --app-surface-elevated: #2C2C2E;
+  --app-primary: #7F77DD;
+  --app-primary-rgb: 127,119,221;
+  --app-primary-shade: #6e66c4;
+  --app-primary-tint: #908ae0;
+  --app-primary-light: rgba(127,119,221,0.15);
+  --app-text: #F0F0F0;
+  --app-text-secondary: #A0A0A0;
+  --app-text-tertiary: #6B6B6B;
+  --app-text-inverse: #1A1A1A;
+  --app-border: rgba(255,255,255,0.08);
+  --app-border-strong: rgba(255,255,255,0.12);
+  --app-success: #30D158;
+  --app-warning: #FF9F0A;
+  --app-danger: #FF453A;
+  --app-card-bg: #1C1C1E;
+  --app-input-bg: #2C2C2E;
 }
 
-/**
- * ==========================================
- * TEMA 3: ROSÉ (Pink / Burgundy)
- * ==========================================
- */
-body.rose {
-  --ion-color-primary: #DC586D;
-  --ion-color-primary-rgb: 220,88,109;
-  --ion-color-primary-shade: #A33757; /* Color stop */
-
-  --ion-background-color: #4C1D3D;
-  --ion-color-surface: #852E4E;
-
-  --ion-text-color: #F8E8EC;
-  --ion-color-step-600: #D4A0B0; /* Subtext */
-  --ion-color-step-500: #F0A0A8; /* Highlight */
-  --ion-color-step-400: rgba(248, 232, 236, 0.5);
-
-  --ion-color-border: rgba(220,88,109,0.3);
+/* TEMA 3: ROSÉ */
+body[data-theme="rose"] {
+  --app-bg: #4C1D3D;
+  --app-surface: #852E4E;
+  --app-surface-elevated: #A33757;
+  --app-primary: #DC586D;
+  --app-primary-rgb: 220,88,109;
+  --app-primary-shade: #c44e61;
+  --app-primary-tint: #e0697c;
+  --app-primary-light: rgba(220,88,109,0.2);
+  --app-text: #F8E8EC;
+  --app-text-secondary: #D4A0B0;
+  --app-text-tertiary: #B07088;
+  --app-text-inverse: #4C1D3D;
+  --app-border: rgba(220,88,109,0.25);
+  --app-border-strong: rgba(220,88,109,0.4);
+  --app-success: #6EE7B7;
+  --app-warning: #FBBF24;
+  --app-danger: #FCA5A5;
+  --app-card-bg: #852E4E;
+  --app-input-bg: #A33757;
 }
 
-/**
- * ==========================================
- * TEMA 4: FOREST (Dark Greens)
- * ==========================================
- */
-body.forest {
-  --ion-color-primary: #3C6848;
-  --ion-color-primary-rgb: 60,104,72;
-
-  --ion-background-color: #0F2B1E;
-  --ion-color-surface: #1C3D2C;
-
-  --ion-text-color: #E8F5EC;
-  --ion-color-step-600: #90B89A; /* Subtext */
-  --ion-color-step-500: #C4F0D0; /* Highlight */
-  --ion-color-step-400: rgba(232, 245, 236, 0.5);
-
-  --ion-color-border: rgba(60,104,72,0.35);
+/* TEMA 4: FOREST */
+body[data-theme="forest"] {
+  --app-bg: #0F2B1E;
+  --app-surface: #1C3D2C;
+  --app-surface-elevated: #2A5238;
+  --app-primary: #3C6848;
+  --app-primary-rgb: 60,104,72;
+  --app-primary-shade: #355c40;
+  --app-primary-tint: #50775a;
+  --app-primary-light: rgba(60,104,72,0.2);
+  --app-text: #E8F5EC;
+  --app-text-secondary: #90B89A;
+  --app-text-tertiary: #5A8A68;
+  --app-text-inverse: #0F2B1E;
+  --app-border: rgba(60,104,72,0.3);
+  --app-border-strong: rgba(60,104,72,0.45);
+  --app-success: #6EE7B7;
+  --app-warning: #FDE68A;
+  --app-danger: #FCA5A5;
+  --app-card-bg: #1C3D2C;
+  --app-input-bg: #2A5238;
 }
 
-/**
- * ==========================================
- * TEMA 5: LATTE (Warm Wine & Cream)
- * ==========================================
- */
-body.latte {
-  --ion-color-primary: #901C22;
-  --ion-color-primary-rgb: 144,28,34;
-  --ion-color-primary-shade: #560C22; /* Dark stop */
-
-  --ion-background-color: #E8B8B4;
-  --ion-color-surface: #F5E8E4;
-
-  --ion-text-color: #2A0A10;
-  --ion-color-step-600: #7A3040; /* Subtext */
-  --ion-color-step-500: #C787A0;
-  --ion-color-step-400: rgba(42, 10, 16, 0.5);
-
-  --ion-color-border: rgba(144,28,34,0.2);
+/* TEMA 5: LATTE */
+body[data-theme="latte"] {
+  --app-bg: #E8B8B4;
+  --app-surface: #F5E8E4;
+  --app-surface-elevated: #FAF0ED;
+  --app-primary: #901C22;
+  --app-primary-rgb: 144,28,34;
+  --app-primary-shade: #7f191e;
+  --app-primary-tint: #a13338;
+  --app-primary-light: rgba(144,28,34,0.12);
+  --app-text: #2A0A10;
+  --app-text-secondary: #7A3040;
+  --app-text-tertiary: #A06070;
+  --app-text-inverse: #F5E8E4;
+  --app-border: rgba(144,28,34,0.15);
+  --app-border-strong: rgba(144,28,34,0.25);
+  --app-success: #2D6A4F;
+  --app-warning: #B45309;
+  --app-danger: #991B1B;
+  --app-card-bg: #F5E8E4;
+  --app-input-bg: #FAF0ED;
 }
 
-/**
- * ==========================================
- * UTILIDADES GLOBALES Y FIXES (FLAT DESIGN)
- * ==========================================
- */
-/* Remueve la línea que Ionic pone por defecto abajo de las barras de navegación */
+/* ==========================================
+   IONIC OVERRIDES
+   ========================================== */
+body {
+  transition: background-color 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+              color 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+ion-content {
+  --background: var(--app-bg);
+  --color: var(--app-text);
+}
+
 ion-header.ion-no-border::after {
   display: none !important;
 }
 
-/* Modifica el color de fondo de las páginas de Ionic para que respete el tema */
+ion-toolbar {
+  --background: transparent;
+  --border-width: 0;
+}
+
+ion-card, .app-card {
+  background: var(--app-card-bg);
+  border-radius: var(--radius-xl, 20px);
+  border: 1px solid var(--app-border);
+  box-shadow: var(--shadow-sm);
+}
+
+ion-item {
+  --background: transparent;
+  --border-color: var(--app-border);
+  --color: var(--app-text);
+}
+
+ion-input, ion-textarea {
+  --background: var(--app-input-bg);
+  --color: var(--app-text);
+  --placeholder-color: var(--app-text-tertiary);
+  --padding-start: var(--space-4);
+  --padding-end: var(--space-4);
+  --padding-top: var(--space-3);
+  --padding-bottom: var(--space-3);
+  border-radius: var(--radius-lg, 16px);
+}
+
+ion-button {
+  --border-radius: var(--radius-lg, 16px);
+  --box-shadow: none;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: -0.01em;
+}
+
+ion-button.button-solid {
+  --box-shadow: var(--shadow-md);
+}
+
+ion-tab-bar {
+  --background: var(--app-surface);
+  --border: 1px solid var(--app-border);
+  box-shadow: 0 -4px 20px rgba(0,0,0,0.04);
+}
+
+ion-tab-button {
+  --color: var(--app-text-tertiary);
+  --color-selected: var(--app-primary);
+}
+
+ion-fab-button {
+  --box-shadow: var(--shadow-lg);
+}
+
+ion-modal, .bottom-sheet {
+  --background: var(--app-surface);
+  --border-radius: var(--radius-2xl, 24px) var(--radius-2xl, 24px) 0 0;
+}
+
+/* ==========================================
+   UTILIDADES
+   ========================================== */
+::-webkit-scrollbar {
+  width: 4px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--app-border-strong);
+  border-radius: 999px;
+}
+
+.safe-area-top {
+  padding-top: env(safe-area-inset-top);
+}
+.safe-area-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.touch-target {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ==========================================
+   ANIMACIONES
+   ========================================== */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.4s ease-out forwards;
+}
+
+.animate-scale-in {
+  animation: scaleIn 0.3s ease-out forwards;
+}
+
+.animate-slide-up {
+  animation: slideUp 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.stagger-1 { animation-delay: 0.05s; }
+.stagger-2 { animation-delay: 0.1s; }
+.stagger-3 { animation-delay: 0.15s; }
+.stagger-4 { animation-delay: 0.2s; }
+.stagger-5 { animation-delay: 0.25s; }
+
+.skeleton {
+  background: linear-gradient(90deg, var(--app-surface) 25%, var(--app-surface-elevated) 50%, var(--app-surface) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: var(--radius-md, 12px);
+}
+
+/* ==========================================
+   MEDIA QUERIES - CELULARES
+   ========================================== */
+
+/* Pequeños (iPhone SE) */
+@media screen and (max-width: 375px) {
+  :root {
+    --text-xs: 10px;
+    --text-sm: 12px;
+    --text-base: 14px;
+    --text-lg: 16px;
+    --text-xl: 20px;
+    --text-2xl: 24px;
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 10px;
+    --radius-xl: 14px;
+    --radius-2xl: 18px;
+  }
+
+  .layout-wrapper {
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+  }
+}
+
+/* Estándar (iPhone 12/13/14, Pixel) */
+@media screen and (min-width: 376px) and (max-width: 430px) {
+  :root {
+    --text-xs: 11px;
+    --text-sm: 13px;
+    --text-base: 15px;
+    --text-lg: 18px;
+    --text-xl: 22px;
+    --text-2xl: 28px;
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 20px;
+    --radius-2xl: 24px;
+  }
+}
+
+/* Grandes (iPhone Pro Max) */
+@media screen and (min-width: 431px) and (max-width: 767px) {
+  :root {
+    --text-xs: 12px;
+    --text-sm: 14px;
+    --text-base: 16px;
+    --text-lg: 20px;
+    --text-xl: 24px;
+    --text-2xl: 32px;
+  }
+}
+
+/* Tablets y desktop */
+@media screen and (min-width: 768px) {
+  :root {
+    --text-xs: 12px;
+    --text-sm: 14px;
+    --text-base: 16px;
+    --text-lg: 20px;
+    --text-xl: 28px;
+    --text-2xl: 36px;
+  }
+
+  ion-content::part(scroll) {
+    display: flex;
+    justify-content: center;
+  }
+
+  .layout-wrapper,
+  .settings-wrapper,
+  .stats-wrapper,
+  .calendar-wrapper {
+    max-width: 480px;
+    width: 100%;
+    margin: 0 auto;
+  }
+}
+
+/* Landscape en celulares */
+@media screen and (max-width: 767px) and (orientation: landscape) {
+  .brand-section {
+    margin-top: 4vh !important;
+  }
+  .logo-bg {
+    width: 64px !important;
+    height: 64px !important;
+  }
+  .logo-icon {
+    font-size: 32px !important;
+  }
+  .bottom-section {
+    gap: 16px !important;
+  }
+}
+
+/* ==========================================
+   ACCESIBILIDAD
+   ========================================== */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (prefers-contrast: high) {
+  :root {
+    --app-border: #000000;
+    --app-border-strong: #000000;
+  }
+}
+
+/* ==========================================
+   RESET
+   ========================================== */
+* {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+
+}
+
+// global.scss
 ion-content {
-  --background: var(--ion-background-color);
+  --padding-top: env(safe-area-inset-top);
+  --padding-bottom: env(safe-area-inset-bottom);
+}
+
+// O en cada página que tenga header personalizado
+.safe-area-top {
+  padding-top: max(16px, env(safe-area-inset-top));
 }

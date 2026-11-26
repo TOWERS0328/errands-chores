@@ -1,0 +1,17 @@
+{
+  "name": "Errands & Chores",
+  "short_name": "Errands",
+  "description": "Organiza tus tareas y pendientes del día.",
+  "lang": "es",
+  "display": "standalone",
+  "orientation": "portrait",
+  "scope": "./",
+  "start_url": "./",
+  "background_color": "#FFFFFF",
+  "theme_color": "#534AB7",
+  "icons": [
+    { "src": "icons/icon-192x192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512x512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512x512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

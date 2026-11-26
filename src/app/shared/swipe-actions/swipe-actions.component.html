@@ -1,28 +1,22 @@
-<ion-item-sliding #slidingItem (ionDrag)="onDrag()">
-
-  <!-- ACCIÓN IZQUIERDA (Swipe hacia la derecha = ✓ Completar) -->
-  <ion-item-options side="start">
-    <ion-item-option class="action-btn complete-btn" (click)="onComplete()">
-      <ion-icon slot="icon-only" name="checkmark-circle-outline"></ion-icon>
-    </ion-item-option>
-  </ion-item-options>
-
-  <!-- CONTENIDO PRINCIPAL (Aquí se inyectará la Task Card) -->
-  <ion-item lines="none" class="transparent-item">
-    <div class="card-wrapper">
-      <ng-content></ng-content>
+<div class="swipe-container">
+  <!-- Background actions -->
+  <div class="swipe-actions-bg" aria-hidden="true">
+    <div class="action done" (click)="onComplete()">
+      <ion-icon name="checkmark"></ion-icon>
+      <span>{{ 'swipe.done' | translate }}</span>
     </div>
-  </ion-item>
+    <div class="action postpone" (click)="onPostpone()">
+      <ion-icon name="time"></ion-icon>
+      <span>{{ 'swipe.later' | translate }}</span>
+    </div>
+    <div class="action delete" (click)="onDelete()">
+      <ion-icon name="trash"></ion-icon>
+      <span>{{ 'swipe.delete' | translate }}</span>
+    </div>
+  </div>
 
-  <!-- ACCIONES DERECHAS (Swipe hacia la izquierda = Posponer / Borrar) -->
-  <ion-item-options side="end">
-    <ion-item-option class="action-btn postpone-btn" (click)="onPostpone()">
-      <ion-icon slot="icon-only" name="time-outline"></ion-icon>
-    </ion-item-option>
-
-    <ion-item-option class="action-btn delete-btn" (click)="onDelete()">
-      <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
-    </ion-item-option>
-  </ion-item-options>
-
-</ion-item-sliding>
+  <!-- Content (task card) -->
+  <div class="swipe-content" #content>
+    <ng-content></ng-content>
+  </div>
+</div>

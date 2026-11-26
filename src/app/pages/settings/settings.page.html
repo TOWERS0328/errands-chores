@@ -1,13 +1,88 @@
-<ion-header [translucent]="true">
+<ion-header class="ion-no-border safe-area-top">
   <ion-toolbar>
-    <ion-title>settings</ion-title>
+    <ion-title>{{ 'settings.title' | translate }}</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">settings</ion-title>
-    </ion-toolbar>
-  </ion-header>
+<ion-content class="settings-content" [fullscreen]="true">
+
+  <div class="settings-wrapper">
+
+    <!-- APARIENCIA -->
+    <section class="settings-section animate-fade-in">
+      <h2 class="section-label">{{ 'settings.appearance' | translate }}</h2>
+
+      <div class="section-card">
+        <div class="theme-grid">
+          <button
+            *ngFor="let theme of themes"
+            type="button"
+            class="theme-option"
+            [class.active]="currentTheme === theme.id"
+            [attr.aria-label]="'theme.select' | translate: { name: ('theme.' + theme.id | translate) }"
+            [attr.aria-pressed]="currentTheme === theme.id"
+            (click)="selectTheme(theme.id)">
+
+            <div class="theme-preview" [style.background-color]="theme.previewBg">
+              <div class="preview-card" [style.background-color]="theme.previewAccent"></div>
+
+              <div class="check-badge" [class.visible]="currentTheme === theme.id">
+                <ion-icon name="checkmark"></ion-icon>
+              </div>
+            </div>
+
+            <span class="theme-name">{{ 'theme.' + theme.id | translate }}</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PREFERENCIAS -->
+    <section class="settings-section animate-fade-in stagger-1">
+      <h2 class="section-label">{{ 'settings.preferences' | translate }}</h2>
+
+      <div class="section-card">
+        <ion-list lines="none" class="settings-list">
+          <ion-item
+            *ngFor="let item of preferenceSettings; trackBy: trackByKey"
+            button
+            detail="true"
+            class="setting-item"
+            (click)="onSettingTap(item)">
+            <ion-icon [name]="item.icon" slot="start" class="setting-icon"></ion-icon>
+            <ion-label>
+              <h3>{{ item.labelKey | translate }}</h3>
+            </ion-label>
+            <ion-note slot="end" class="setting-value">{{ item.value }}</ion-note>
+          </ion-item>
+        </ion-list>
+      </div>
+    </section>
+
+    <!-- APP -->
+    <section class="settings-section animate-fade-in stagger-2">
+      <h2 class="section-label">{{ 'settings.app' | translate }}</h2>
+
+      <div class="section-card">
+        <ion-list lines="none" class="settings-list">
+          <ion-item
+            *ngFor="let item of appSettingsItems; trackBy: trackByKey"
+            button
+            detail="true"
+            class="setting-item"
+            (click)="onSettingTap(item)">
+            <ion-icon [name]="item.icon" slot="start" class="setting-icon"></ion-icon>
+            <ion-label>
+              <h3>{{ item.labelKey | translate }}</h3>
+            </ion-label>
+            <ion-note slot="end" class="setting-value" *ngIf="item.value">{{ item.value }}</ion-note>
+          </ion-item>
+        </ion-list>
+      </div>
+    </section>
+
+    <div class="bottom-spacer"></div>
+
+  </div>
+
 </ion-content>

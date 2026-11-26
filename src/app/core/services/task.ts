@@ -1,128 +1,129 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
-import { Task, TaskPriority, TaskStatus } from '../models/task.model';
 import { StorageService } from './storage';
 import { NotificationService } from './notification';
+import { Task } from '../models/task.model';
 
 @Injectable({
   providedIn: 'root'
 })
 export class TaskService {
-  // BehaviorSubject mantiene el estado actual y emite los cambios a los componentes
-  private tasksSubject = new BehaviorSubject<Task[]>([]);
-  public tasks$: Observable<Task[]> = this.tasksSubject.asObservable();
+  private storage = inject(StorageService);
+  private notificationService = inject(NotificationService);
 
-  constructor(
-    private storage: StorageService,
-    private notification: NotificationService
-  ) {
-    // Cargar tareas al iniciar el servicio
+  private tasksSubject = new BehaviorSubject<Task[]>([]);
+  tasks$: Observable<Task[]> = this.tasksSubject.asObservable();
+
+  constructor() {
     this.loadTasks();
   }
 
-  /**
-   * Carga la lista desde la base de datos local y actualiza el estado
-   */
-  async loadTasks() {
+  async loadTasks(): Promise<Task[]> {
     const tasks = await this.storage.getTasks();
     this.tasksSubject.next(tasks);
-
-    // Actualizamos el resumen diario silencioso con el conteo actual
-    const pendingTasks = tasks.filter(t => t.status === 'pending');
-    await this.notification.scheduleDailySummary(pendingTasks.length);
+    this.notificationService.syncAll(tasks);
+    return tasks;
   }
 
-  /**
-   * Crea una nueva tarea (Llamado desde el Bottom Sheet)
-   */
-  async addTask(taskData: Omit<Task, 'id' | 'createdAt'>): Promise<void> {
+  /** Vuelve a programar los recordatorios (p. ej. tras activar las notificaciones). */
+  resyncReminders(): void {
+    this.notificationService.syncAll(this.tasksSubject.getValue());
+  }
+
+  getTask(taskId: string): Task | undefined {
+    return this.tasksSubject.getValue().find(t => t.id === taskId);
+  }
+
+  async createTask(taskData: Partial<Task>): Promise<Task> {
+    const now = new Date().toISOString();
+
     const newTask: Task = {
-      ...taskData,
-      id: crypto.randomUUID(), // Genera un ID único nativo del navegador/móvil
-      createdAt: Date.now(),
-      status: 'pending' as TaskStatus
+      id: this.generateId(),
+      title: taskData.title?.trim() || '',
+      description: taskData.description || '',
+      priority: taskData.priority || 'medium',
+      status: 'pending',
+      completed: false,
+      dueDate: taskData.dueDate,
+      photos: taskData.photos || [],
+      tags: taskData.tags || [],
+      createdAt: now,
+      updatedAt: now
     };
 
-    // 1. Guardar en Storage
-    await this.storage.saveTask(newTask);
-
-    // 2. Programar notificación si está habilitada
-    await this.notification.scheduleTaskReminder(newTask);
-
-    // 3. Recargar la lista reactiva
-    await this.loadTasks();
+    await this.save([...this.tasksSubject.getValue(), newTask]);
+    this.notificationService.schedule(newTask);
+    return newTask;
   }
 
-  /**
-   * Actualiza una tarea existente (Editar)
-   */
-  async updateTask(updatedTask: Task): Promise<void> {
-    await this.storage.saveTask(updatedTask);
+  async updateTask(taskId: string, updates: Partial<Task>): Promise<void> {
+    const currentTasks = this.tasksSubject.getValue();
+    const index = currentTasks.findIndex(t => t.id === taskId);
+    if (index === -1) return;
 
-    // Actualizar los recordatorios dependiendo del estado
-    if (updatedTask.status === 'pending') {
-      await this.notification.scheduleTaskReminder(updatedTask);
-    } else {
-      await this.notification.cancelReminder(updatedTask.id);
-    }
+    const updatedTask: Task = {
+      ...currentTasks[index],
+      ...updates,
+      id: taskId,
+      updatedAt: new Date().toISOString()
+    };
 
-    await this.loadTasks();
+    const updatedTasks = [...currentTasks];
+    updatedTasks[index] = updatedTask;
+    await this.save(updatedTasks);
+
+    // Reprograma siempre: pudo cambiar la fecha, el título o el estado.
+    this.notificationService.schedule(updatedTask);
   }
 
-  /**
-   * Elimina una tarea definitivamente (Swipe izquierda largo)
-   */
-  async deleteTask(taskId: string): Promise<void> {
-    await this.storage.deleteTask(taskId);
-    await this.notification.cancelReminder(taskId);
-    await this.loadTasks();
-  }
-
-  /**
-   * Marca una tarea como completada (Swipe derecha corto)
-   */
   async completeTask(taskId: string): Promise<void> {
-    const tasks = this.tasksSubject.getValue();
-    const task = tasks.find(t => t.id === taskId);
-
-    if (task) {
-      task.status = 'completed';
-      task.completedAt = Date.now();
-
-      await this.storage.saveTask(task);
-      await this.notification.cancelReminder(taskId); // Ya no suena la alarma
-      await this.loadTasks();
-    }
+    await this.updateTask(taskId, {
+      status: 'completed',
+      completed: true,
+      completedAt: new Date().toISOString()
+    });
   }
 
-  /**
-   * Pospone una tarea para el día siguiente (Swipe izquierda corto)
-   */
-  async postponeTask(taskId: string): Promise<void> {
-    const tasks = this.tasksSubject.getValue();
-    const task = tasks.find(t => t.id === taskId);
-
-    if (task && task.dueDate) {
-      // Sumar 1 día (24 horas) a la fecha límite
-      const currentDate = new Date(task.dueDate);
-      currentDate.setDate(currentDate.getDate() + 1);
-      task.dueDate = currentDate.toISOString();
-
-      // Si tiene recordatorio configurado, posponer también la hora de la alarma
-      if (task.reminder && task.reminder.time) {
-        const reminderDate = new Date(task.reminder.time);
-        reminderDate.setDate(reminderDate.getDate() + 1);
-        task.reminder.time = reminderDate.toISOString();
-      }
-
-      await this.updateTask(task);
-    }
+  async reopenTask(taskId: string): Promise<void> {
+    await this.updateTask(taskId, {
+      status: 'pending',
+      completed: false,
+      completedAt: undefined
+    });
   }
 
-  /**
-   * Utilidad para obtener una sola tarea por su ID (Ideal para la pantalla Task Detail)
-   */
-  getTaskById(taskId: string): Task | undefined {
-    return this.tasksSubject.getValue().find(t => t.id === taskId);
+  async deleteTask(taskId: string): Promise<Task | undefined> {
+    const currentTasks = this.tasksSubject.getValue();
+    const removed = currentTasks.find(t => t.id === taskId);
+    await this.save(currentTasks.filter(t => t.id !== taskId));
+    this.notificationService.cancel(taskId);
+    return removed;
+  }
+
+  /** Vuelve a insertar una tarea eliminada (para "Deshacer"). */
+  async restoreTask(task: Task): Promise<void> {
+    const currentTasks = this.tasksSubject.getValue();
+    if (currentTasks.some(t => t.id === task.id)) return;
+    await this.save([...currentTasks, task]);
+    this.notificationService.schedule(task);
+  }
+
+  async postponeTask(taskId: string, days: number = 1): Promise<void> {
+    const task = this.getTask(taskId);
+    if (!task) return;
+
+    const newDate = task.dueDate ? new Date(task.dueDate) : new Date();
+    newDate.setDate(newDate.getDate() + days);
+
+    await this.updateTask(taskId, { dueDate: newDate.toISOString() });
+  }
+
+  private async save(tasks: Task[]): Promise<void> {
+    await this.storage.setTasks(tasks);
+    this.tasksSubject.next(tasks);
+  }
+
+  private generateId(): string {
+    return crypto.randomUUID?.() ?? Date.now().toString(36) + Math.random().toString(36).slice(2);
   }
 }

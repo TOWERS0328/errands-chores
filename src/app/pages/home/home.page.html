@@ -1,75 +1,181 @@
-<!-- Header Flat sin bordes -->
+<!-- HEADER -->
 <ion-header class="ion-no-border flat-header">
   <ion-toolbar>
-    <div class="header-content">
-      <h1 class="greeting">{{ greeting }},</h1>
-      <p class="date">{{ currentDate | date:'EEEE, MMMM d' }}</p>
+
+    <!-- PAISAJE DE FONDO -->
+    <div class="landscape-banner">
+      <svg class="landscape-svg" viewBox="0 0 360 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient [id]="'skyGrad'" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" [attr.stop-color]="landscape.skyTop"/>
+            <stop offset="100%" [attr.stop-color]="landscape.skyBottom"/>
+          </linearGradient>
+          <linearGradient [id]="'hill1Grad'" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" [attr.stop-color]="landscape.hill1Top"/>
+            <stop offset="100%" [attr.stop-color]="landscape.hill1Bottom"/>
+          </linearGradient>
+        </defs>
+
+        <!-- SKY -->
+        <rect width="360" height="120" fill="url(#skyGrad)"/>
+
+        <!-- ESTRELLAS -->
+        <g *ngIf="landscape.showStars" class="stars-group">
+          <circle cx="40" cy="15" r="1.2" fill="white" opacity="0.8"/>
+          <circle cx="90" cy="8" r="1" fill="white" opacity="0.7"/>
+          <circle cx="150" cy="18" r="1.4" fill="white" opacity="0.9"/>
+          <circle cx="210" cy="10" r="1" fill="white" opacity="0.6"/>
+          <circle cx="270" cy="20" r="1.2" fill="white" opacity="0.8"/>
+          <circle cx="320" cy="12" r="1" fill="white" opacity="0.7"/>
+          <circle cx="60" cy="30" r="0.8" fill="white" opacity="0.5"/>
+          <circle cx="190" cy="28" r="1" fill="white" opacity="0.6"/>
+          <circle cx="340" cy="25" r="1.2" fill="white" opacity="0.8"/>
+        </g>
+
+        <!-- SOL -->
+        <g *ngIf="landscape.showSun" [attr.transform]="'translate(' + landscape.sunX + ',' + landscape.sunY + ')'">
+          <circle r="18" [attr.fill]="landscape.sunColor" opacity="0.25"/>
+          <circle r="13" [attr.fill]="landscape.sunColor" opacity="0.4"/>
+          <circle r="9" [attr.fill]="landscape.sunColor"/>
+        </g>
+
+        <!-- LUNA -->
+        <g *ngIf="landscape.showMoon" [attr.transform]="'translate(' + landscape.moonX + ',' + landscape.moonY + ')'">
+          <circle r="14" fill="white" opacity="0.15"/>
+          <circle r="10" fill="#E8D5FF"/>
+          <circle [attr.cx]="4" cy="-3" r="9" [attr.fill]="landscape.skyTop"/>
+        </g>
+
+        <!-- NUBES -->
+        <g *ngIf="landscape.showClouds" [attr.fill]="landscape.cloudColor" opacity="0.85">
+          <ellipse cx="80" cy="38" rx="28" ry="12"/>
+          <ellipse cx="100" cy="32" rx="20" ry="10"/>
+          <ellipse cx="60" cy="35" rx="18" ry="9"/>
+          <ellipse cx="270" cy="45" rx="24" ry="10"/>
+          <ellipse cx="288" cy="40" rx="16" ry="8"/>
+        </g>
+
+        <!-- MONTAÑA FONDO -->
+        <path [attr.fill]="landscape.hill2Top" opacity="0.7"
+          d="M0,85 Q40,45 80,70 Q120,50 160,72 Q200,48 240,68 Q280,44 320,65 Q340,55 360,60 L360,120 L0,120 Z"/>
+
+        <!-- MONTAÑA FRENTE -->
+        <path [attr.fill]="'url(#hill1Grad)'"
+          d="M0,100 Q30,65 70,85 Q110,58 150,80 Q190,55 230,78 Q270,60 310,82 Q335,70 360,75 L360,120 L0,120 Z"/>
+
+        <!-- SUELO -->
+        <rect y="108" width="360" height="12" [attr.fill]="landscape.groundTop"/>
+      </svg>
     </div>
+
+    <!-- TEXTO SOBRE EL PAISAJE -->
+    <div class="header-content">
+      <div class="header-top-row">
+        <div class="header-text">
+          <h1 class="greeting">{{ greeting }},</h1>
+          <p class="date">{{ currentDate | localDate:'dayLong' }}</p>
+        </div>
+
+        <ng-container *ngIf="alerts$ | async as alerts">
+          <button
+            type="button"
+            class="notification-btn"
+            (click)="toggleAlerts()"
+            [class.active]="showAlerts"
+            [attr.aria-label]="'home.alertsButton' | translate"
+            [attr.aria-expanded]="showAlerts">
+            <ion-icon name="notifications-outline"></ion-icon>
+            <span class="notification-badge" *ngIf="alerts.length > 0">{{ alerts.length }}</span>
+          </button>
+        </ng-container>
+      </div>
+    </div>
+
   </ion-toolbar>
 
-  <!-- Chips de filtros -->
+  <!-- FILTER CHIPS -->
   <div class="filters-scroll">
-    <div
+    <button
       *ngFor="let filter of filters"
+      type="button"
       class="filter-chip"
-      [class.active]="(currentFilter$ | async) === filter"
-      (click)="setFilter(filter)">
-      {{ filter }}
-    </div>
+      [class.active]="(currentFilter$ | async) === filter.id"
+      (click)="setFilter(filter.id)">
+      <ion-icon [name]="filter.icon" class="filter-icon"></ion-icon>
+      <span class="filter-label">{{ 'home.filters.' + filter.id | translate }}</span>
+      <span class="filter-count" *ngIf="filter.id === 'all' && (pendingCount$ | async) as count">({{ count }})</span>
+    </button>
   </div>
 </ion-header>
 
-<ion-content class="flat-content">
+<!-- PANEL DE AVISOS (tareas vencidas o que vencen hoy) -->
+<ng-container *ngIf="alerts$ | async as alerts">
+  <div class="notification-overlay" [class.visible]="showAlerts" (click)="closeAlerts()"></div>
+  <div class="notification-panel" [class.open]="showAlerts">
+    <div class="notif-panel-header">
+      <span class="notif-panel-title">{{ 'home.alerts' | translate }}</span>
+      <button type="button" class="notif-clear-btn" *ngIf="alerts.length > 0" (click)="clearAllAlerts(alerts)">
+        {{ 'home.clearAll' | translate }}
+      </button>
+    </div>
+    <div class="notif-list">
+      <button type="button" class="notif-item unread" *ngFor="let alert of alerts" (click)="openAlert(alert)">
+        <div class="notif-dot unread"></div>
+        <div class="notif-body">
+          <p class="notif-text">{{ alertMessage(alert) }}</p>
+          <span class="notif-time">{{ alert.task.dueDate | localDate:(alert.overdue ? 'dateTime' : 'time') }}</span>
+        </div>
+        <ion-icon [name]="alert.overdue ? 'alert-circle-outline' : 'time-outline'" class="notif-icon"></ion-icon>
+      </button>
+      <div class="notif-empty" *ngIf="alerts.length === 0">
+        <ion-icon name="checkmark-circle-outline"></ion-icon>
+        <p>{{ 'home.caughtUp' | translate }}</p>
+      </div>
+    </div>
+  </div>
+</ng-container>
+
+<!-- CONTENT -->
+<ion-content class="flat-content" [fullscreen]="true">
+
+  <ion-refresher slot="fixed" (ionRefresh)="refreshTasks($event)">
+    <ion-refresher-content
+      pullingIcon="chevron-down-circle-outline"
+      [pullingText]="'home.pullToRefresh' | translate"
+      refreshingSpinner="crescent"
+      [refreshingText]="'home.refreshing' | translate">
+    </ion-refresher-content>
+  </ion-refresher>
+
   <div class="list-container">
 
-    <!-- ESTADO 1: Cargando (Skeletons) -->
     <ng-container *ngIf="isLoading">
       <app-skeleton-card *ngFor="let i of [1, 2, 3, 4]"></app-skeleton-card>
     </ng-container>
 
-    <!-- ESTADO 2: Cargado (Tenemos los datos) -->
     <ng-container *ngIf="!isLoading && (filteredTasks$ | async) as tasks">
 
-      <!-- Empty State: No hay tareas -->
       <app-empty-state
         *ngIf="tasks.length === 0"
         icon="sparkles-outline"
-        title="You're all caught up!"
-        message="Enjoy your day. Your to-do list is completely clear."
-        actionText="+ Add a new task"
+        [title]="emptyStateTitle"
+        [message]="emptyStateMessage"
+        [actionText]="'home.addTask' | translate"
         (action)="openCreateTask()">
       </app-empty-state>
 
-      <!-- Lista de tareas con Swipes -->
       <ng-container *ngIf="tasks.length > 0">
-
         <app-swipe-actions
-          *ngFor="let task of tasks"
+          *ngFor="let task of tasks; let last = last; trackBy: trackById"
           (swipeComplete)="markAsDone(task.id)"
           (swipePostpone)="snoozeTask(task.id)"
           (swipeDelete)="removeTask(task.id)">
-
-          <app-task-card [task]="task"></app-task-card>
-
+          <app-task-card [task]="task" [showSwipeHint]="last" (tap)="openCreateTask(task)"></app-task-card>
         </app-swipe-actions>
-
-        <!-- Hint Label (Requerimiento) -->
-        <p class="swipe-hint mt-24">swipe right = done · swipe left = delete</p>
-
       </ng-container>
+
     </ng-container>
 
   </div>
-
-  <!-- FAB Bottom Right -->
-  <app-fab-button (fabClick)="openCreateTask()"></app-fab-button>
-
-  <!-- Bottom Sheet Modal para Crear/Editar -->
-  <app-bottom-sheet
-    [isOpen]="isBottomSheetOpen"
-    [taskToEdit]="taskToEdit"
-    (modalClosed)="onModalClosed()"
-    (saveTask)="saveTaskFromModal($event)">
-  </app-bottom-sheet>
 
 </ion-content>

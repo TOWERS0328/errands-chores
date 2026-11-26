@@ -1,28 +1,36 @@
-<ion-tabs>
+<ion-tabs (ionTabsDidChange)="onTabChange($event)">
 
-  <!-- La barra de navegación inferior -->
   <ion-tab-bar slot="bottom" class="flat-tab-bar">
 
-    <ion-tab-button tab="home">
-      <ion-icon name="home-outline"></ion-icon>
-      <ion-label>Home</ion-label>
+    <ion-tab-button tab="home" [class.active]="activeTab === 'home'">
+      <ion-icon [name]="getIcon('home')"></ion-icon>
+      <ion-label>{{ 'tabs.home' | translate }}</ion-label>
     </ion-tab-button>
 
-    <ion-tab-button tab="calendar">
-      <ion-icon name="calendar-outline"></ion-icon>
-      <ion-label>Calendar</ion-label>
+    <ion-tab-button tab="calendar" [class.active]="activeTab === 'calendar'">
+      <ion-icon [name]="getIcon('calendar')"></ion-icon>
+      <ion-label>{{ 'tabs.calendar' | translate }}</ion-label>
     </ion-tab-button>
 
-    <ion-tab-button tab="stats">
-      <ion-icon name="bar-chart-outline"></ion-icon>
-      <ion-label>Stats</ion-label>
+    <ion-tab-button tab="stats" [class.active]="activeTab === 'stats'">
+      <ion-icon [name]="getIcon('stats')"></ion-icon>
+      <ion-label>{{ 'tabs.stats' | translate }}</ion-label>
     </ion-tab-button>
 
-    <ion-tab-button tab="settings">
-      <ion-icon name="settings-outline"></ion-icon>
-      <ion-label>Settings</ion-label>
+    <ion-tab-button tab="settings" [class.active]="activeTab === 'settings'">
+      <ion-icon [name]="getIcon('settings')"></ion-icon>
+      <ion-label>{{ 'tabs.settings' | translate }}</ion-label>
     </ion-tab-button>
 
   </ion-tab-bar>
 
 </ion-tabs>
+
+<button
+  *ngIf="activeTab === 'home'"
+  type="button"
+  class="tabs-add-fab"
+  (click)="openCreateTask()"
+  [attr.aria-label]="'tabs.addTask' | translate">
+  <ion-icon name="add"></ion-icon>
+</button>

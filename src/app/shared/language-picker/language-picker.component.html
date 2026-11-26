@@ -1,0 +1,31 @@
+<!-- language-picker.component.html -->
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-title>{{ 'settings.language' | translate }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="dismiss()">
+        <ion-icon name="checkmark"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="picker-content">
+  <ion-list lines="full" class="language-list">
+    <ion-item
+      *ngFor="let lang of languages"
+      button
+      detail="false"
+      (click)="selectLanguage(lang)"
+      [class.selected]="currentLang === lang.id">
+      <span slot="start" class="flag">{{ lang.flag }}</span>
+      <ion-label>{{ lang.name }}</ion-label>
+      <ion-icon
+        *ngIf="currentLang === lang.id"
+        name="checkmark"
+        slot="end"
+        color="primary">
+      </ion-icon>
+    </ion-item>
+  </ion-list>
+</ion-content>

@@ -1,0 +1,492 @@
+.create-task-content {
+  --background: var(--app-surface);
+  --padding-start: 20px;
+  --padding-end: 20px;
+  --padding-top: 16px;
+  --padding-bottom: calc(24px + env(safe-area-inset-bottom));
+}
+
+// ==========================================
+// HEADER
+// ==========================================
+
+.sheet-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  padding-top: env(safe-area-inset-top);
+
+  h2 {
+    font-size: var(--text-xl);
+    font-weight: 700;
+    color: var(--app-text);
+    margin: 0;
+  }
+
+  ion-button {
+    margin: 0;
+    --padding-start: 8px;
+    --padding-end: 8px;
+    height: 40px;
+    width: 40px;
+
+    ion-icon {
+      font-size: 24px;
+      color: var(--app-text-secondary);
+    }
+  }
+}
+
+.progress-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--app-text-tertiary);
+  margin: 0 0 16px;
+}
+
+// ==========================================
+// TIMELINE
+// ==========================================
+
+.timeline-progress {
+  margin-bottom: 28px;
+}
+
+.timeline-track {
+  position: relative;
+}
+
+.tl-step {
+  display: flex;
+  gap: 14px;
+  position: relative;
+}
+
+.tl-indicator {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+  width: 18px;
+}
+
+.tl-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--app-card-bg);
+  border: 2px solid var(--app-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  position: relative;
+  z-index: 1;
+
+  ion-icon {
+    font-size: 10px;
+    color: #fff;
+  }
+}
+
+.tl-dot-inner {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: transparent;
+  transition: background 0.3s ease;
+}
+
+.tl-line {
+  width: 1px;
+  flex: 1;
+  min-height: 16px;
+  background: var(--app-border);
+  margin: 3px 0;
+  transition: background 0.4s ease;
+}
+
+.tl-body {
+  flex: 1;
+  padding-bottom: 20px;
+  min-width: 0;
+}
+
+.tl-step-last > .tl-body {
+  padding-bottom: 8px;
+}
+
+.tl-step-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--app-text-secondary);
+  margin: 0 0 2px;
+  padding-top: 2px;
+  transition: color 0.2s ease;
+}
+
+.tl-optional {
+  font-size: 9px;
+  font-weight: 500;
+  color: var(--app-text-tertiary);
+  text-transform: none;
+  letter-spacing: 0;
+  margin-left: 4px;
+}
+
+.tl-step-sub {
+  font-size: 12px;
+  color: var(--app-primary);
+  font-weight: 500;
+  margin: 0 0 10px;
+}
+
+.tl-step-value {
+  font-size: 12px;
+  color: var(--app-text-secondary);
+  margin: 4px 0 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  &--locked {
+    color: var(--app-text-tertiary);
+    opacity: 0.6;
+  }
+}
+
+.tl-content-area {
+  margin-top: 10px;
+  animation: tl-reveal 0.25s ease;
+}
+
+@keyframes tl-reveal {
+  from { opacity: 0; transform: translateY(-5px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+// ---- Step states ----
+
+.tl-step.tl-active {
+  .tl-dot {
+    border-color: var(--app-primary);
+    box-shadow: 0 0 0 4px rgba(var(--app-primary-rgb), 0.14);
+
+    .tl-dot-inner {
+      background: var(--app-primary);
+    }
+  }
+
+  .tl-line {
+    background: linear-gradient(to bottom, var(--app-primary) 0%, var(--app-border) 100%);
+  }
+
+  .tl-step-label {
+    color: var(--app-text);
+  }
+}
+
+.tl-step.tl-done {
+  .tl-dot {
+    background: var(--app-primary);
+    border-color: var(--app-primary);
+  }
+
+  .tl-line {
+    background: var(--app-primary);
+    opacity: 0.3;
+  }
+}
+
+.tl-step.tl-locked {
+  .tl-dot {
+    opacity: 0.35;
+  }
+
+  .tl-step-label {
+    color: var(--app-text-tertiary);
+  }
+}
+
+.tl-locked-label {
+  color: var(--app-text-tertiary) !important;
+}
+
+// ==========================================
+// PRIORITY BUTTONS
+// ==========================================
+
+.priority-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  background: var(--app-card-bg);
+  border: 1px solid var(--app-border);
+  border-radius: var(--radius-lg);
+  padding: 4px;
+}
+
+.pri-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 10px 0;
+  border-radius: var(--radius-md);
+  border: none;
+  background: transparent;
+  color: var(--app-text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  outline: none;
+
+  .pri-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.5;
+    transition: opacity 0.2s;
+    flex-shrink: 0;
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+
+  // High selected
+  &.high.selected {
+    background: var(--app-danger);
+    color: #fff;
+    .pri-dot { opacity: 1; background: #fff; }
+  }
+
+  // Medium selected
+  &.medium.selected {
+    background: var(--app-primary);
+    color: #fff;
+    .pri-dot { opacity: 1; background: #fff; }
+  }
+
+  // Low selected
+  &.low.selected {
+    background: var(--app-success);
+    color: #fff;
+    .pri-dot { opacity: 1; background: #fff; }
+  }
+}
+
+// ==========================================
+// FORM INPUTS
+// ==========================================
+
+.input-box {
+  background: var(--app-card-bg);
+  border: 1px solid var(--app-border);
+  border-radius: var(--radius-lg);
+  padding: 4px 16px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+  &:focus-within {
+    border-color: var(--app-primary);
+    box-shadow: 0 0 0 3px var(--app-primary-light);
+  }
+
+  &.input-done {
+    border-color: rgba(var(--app-primary-rgb), 0.3);
+    background: rgba(var(--app-primary-rgb), 0.04);
+  }
+
+  ion-input,
+  ion-textarea {
+    --padding-start: 0;
+    --padding-end: 0;
+    --padding-top: 12px;
+    --padding-bottom: 12px;
+    font-size: var(--text-base);
+    color: var(--app-text);
+    --placeholder-color: var(--app-text-tertiary);
+  }
+}
+
+.description-box {
+  margin-top: 8px;
+}
+
+// ==========================================
+// DATE & TIME
+// ==========================================
+
+.datetime-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.action-outline-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--app-card-bg);
+  border: 1px solid var(--app-border);
+  border-radius: var(--radius-lg);
+  height: 46px;
+  padding: 0 14px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--app-text);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  outline: none;
+  width: 100%;
+  font-family: inherit;
+
+  &:active {
+    transform: scale(0.97);
+    background: var(--app-primary-light);
+    border-color: var(--app-primary);
+  }
+
+  ion-icon {
+    font-size: 17px;
+    color: var(--app-text-secondary);
+  }
+
+  &.full-width {
+    justify-content: flex-start;
+    margin-top: 10px;
+  }
+}
+
+.tl-next-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 10px;
+  width: 100%;
+  height: 40px;
+  background: transparent;
+  border: 1px solid var(--app-border);
+  border-radius: var(--radius-lg);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--app-primary);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  outline: none;
+  font-family: inherit;
+
+  ion-icon {
+    font-size: 15px;
+    transition: transform 0.2s ease;
+  }
+
+  &:active {
+    transform: scale(0.97);
+    background: var(--app-primary-light);
+
+    ion-icon {
+      transform: translateX(3px);
+    }
+  }
+}
+
+// ==========================================
+// PHOTO THUMBNAILS
+// ==========================================
+
+.photo-thumbnails {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+
+  &::-webkit-scrollbar { display: none; }
+
+  .thumbnail {
+    position: relative;
+    width: 72px;
+    height: 72px;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    flex-shrink: 0;
+    border: 1px solid var(--app-border);
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .remove-photo {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      background: var(--app-danger);
+      border: 2px solid var(--app-card-bg);
+      border-radius: 50%;
+      width: 22px;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+
+      ion-icon {
+        font-size: 12px;
+        color: #fff;
+      }
+    }
+  }
+}
+
+// ==========================================
+// SAVE BUTTON
+// ==========================================
+
+.save-btn {
+  --border-radius: var(--radius-xl);
+  --background: var(--app-primary);
+  --background-activated: var(--app-primary-shade);
+  --background-hover: var(--app-primary-tint);
+  --box-shadow: 0 8px 24px rgba(var(--app-primary-rgb), 0.3);
+  height: 56px;
+  font-size: var(--text-base);
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: -0.01em;
+  margin: 0;
+
+  ion-icon {
+    font-size: 20px;
+  }
+
+  &:active {
+    --box-shadow: 0 4px 12px rgba(var(--app-primary-rgb), 0.2);
+    transform: scale(0.98);
+  }
+
+  &[disabled] {
+    --background: var(--app-text-tertiary);
+    --box-shadow: none;
+    opacity: 0.5;
+  }
+}
+
+.bottom-spacer {
+  height: 40px;
+}

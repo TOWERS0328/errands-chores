@@ -1,70 +1,368 @@
-/* HEADER: Flat Design y Tipografía */
+/* ==========================================
+   HEADER
+   ========================================== */
 .flat-header {
-  --background: var(--ion-color-surface, #FFFFFF);
-  background: var(--ion-color-surface, #FFFFFF);
-  padding: 16px 20px 0;
+  --background: transparent;
+  background: transparent;
+  padding: 0;
+  border-bottom: 1px solid var(--app-border);
+  transition: border-color 0.4s ease;
+
+  ion-toolbar {
+    --background: transparent;
+    --border-width: 0;
+    --padding-start: 0;
+    --padding-end: 0;
+    --min-height: auto;
+    position: relative;
+    overflow: hidden;
+  }
 
   .header-content {
+    position: relative;
+    z-index: 2;
+    padding: max(16px, env(safe-area-inset-top)) 20px 16px;
+
+    .header-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+
+      .header-text {
+        flex: 1;
+      }
+    }
+
     .greeting {
-      font-size: 28px; /* Token Hero title */
+      font-size: var(--text-2xl);
       font-weight: 700;
-      color: var(--ion-text-color, #1A1A1A);
+      color: #FFFFFF;
       margin: 0 0 4px 0;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.3);
     }
 
     .date {
-      font-size: 15px; /* Token card title */
+      font-size: var(--text-base);
       font-weight: 500;
-      color: var(--ion-color-step-500, #888888);
+      color: rgba(255, 255, 255, 0.85);
       margin: 0;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
     }
   }
 
+  /* FILTER CHIPS */
   .filters-scroll {
     display: flex;
     overflow-x: auto;
-    gap: 12px;
-    padding: 24px 0 16px;
+    gap: 10px;
+    padding: 12px 20px 16px;
 
-    /* Ocultar la barra de scroll visualmente */
     &::-webkit-scrollbar { display: none; }
     -ms-overflow-style: none;
     scrollbar-width: none;
 
     .filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       padding: 8px 16px;
-      border-radius: 999px; /* Token Pill */
-      background: var(--ion-color-step-100, #F0F0F0);
-      color: var(--ion-color-step-600, #6B6B6B);
-      font-size: 13px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--app-border);
+      background: var(--app-surface-elevated);
+      color: var(--app-text-secondary);
+      font-size: var(--text-sm);
       font-weight: 500;
       white-space: nowrap;
-      transition: all 0.2s ease;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      outline: none;
+
+      &:active { transform: scale(0.95); }
 
       &.active {
-        background: var(--ion-color-primary, #534AB7);
+        background: var(--app-primary);
         color: #FFFFFF;
+        border-color: var(--app-primary);
+        box-shadow: 0 4px 12px rgba(var(--app-primary-rgb), 0.3);
+
+        .filter-icon { color: #FFFFFF; }
+      }
+
+      .filter-icon {
+        font-size: 16px;
+        color: var(--app-text-secondary);
+        transition: color 0.2s ease;
+      }
+
+      .filter-label { line-height: 1; }
+
+      .filter-count {
+        font-size: var(--text-xs);
+        opacity: 0.8;
+        font-weight: 600;
       }
     }
   }
 }
 
-/* CONTENT: Fondo general de la app */
+/* ==========================================
+   LANDSCAPE BANNER
+   ========================================== */
+.landscape-banner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 0;
+  overflow: hidden;
+
+  .landscape-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+}
+
+@keyframes twinkle {
+  from { opacity: 0.4; }
+  to { opacity: 1; }
+}
+
+.stars-group circle {
+  animation: twinkle 2s ease-in-out infinite alternate;
+}
+
+.stars-group circle:nth-child(odd) { animation-delay: 0.5s; }
+.stars-group circle:nth-child(3n) { animation-delay: 1s; }
+
+/* ==========================================
+   NOTIFICATION BUTTON
+   ========================================== */
+.notification-btn {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.2);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+  outline: none;
+
+  ion-icon {
+    font-size: 22px;
+    color: #FFFFFF;
+    transition: color 0.2s ease;
+  }
+
+  &.active, &:active {
+    background: rgba(255, 255, 255, 0.35);
+    transform: scale(0.93);
+  }
+
+  .notification-badge {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    background: #ef4444;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    min-width: 18px;
+    height: 18px;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 4px;
+    border: 2px solid transparent;
+  }
+}
+
+/* ==========================================
+   NOTIFICATION PANEL
+   ========================================== */
+.notification-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+
+  &.visible {
+    opacity: 1;
+    pointer-events: all;
+  }
+}
+
+.notification-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: min(340px, 92vw);
+  height: 100%;
+  background: var(--app-surface);
+  z-index: 201;
+  box-shadow: -8px 0 32px rgba(0, 0, 0, 0.15);
+  transform: translateX(100%);
+  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  flex-direction: column;
+  padding-top: env(safe-area-inset-top);
+
+  &.open { transform: translateX(0); }
+
+  .notif-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 20px 16px;
+    border-bottom: 1px solid var(--app-border);
+
+    .notif-panel-title {
+      font-size: var(--text-lg);
+      font-weight: 700;
+      color: var(--app-text);
+    }
+
+    .notif-clear-btn {
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: var(--app-primary);
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: var(--radius-md);
+      transition: background 0.2s ease;
+
+      &:active { background: var(--app-primary-light); }
+    }
+  }
+
+  .notif-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px 0;
+
+    .notif-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      width: 100%;
+      padding: 14px 20px;
+      border: none;
+      background: none;
+      font: inherit;
+      color: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.15s ease;
+
+      &:active { background: var(--app-surface-elevated); }
+      &.unread { background: rgba(var(--app-primary-rgb), 0.04); }
+
+      .notif-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: transparent;
+        margin-top: 5px;
+        flex-shrink: 0;
+        transition: background 0.2s ease;
+
+        &.unread { background: var(--app-primary); }
+      }
+
+      .notif-body {
+        flex: 1;
+        min-width: 0;
+
+        .notif-text {
+          font-size: var(--text-sm);
+          font-weight: 500;
+          color: var(--app-text);
+          margin: 0 0 4px 0;
+          line-height: 1.4;
+        }
+
+        .notif-time {
+          font-size: var(--text-xs);
+          color: var(--app-text-tertiary);
+        }
+      }
+
+      .notif-icon {
+        font-size: 20px;
+        color: var(--app-text-tertiary);
+        flex-shrink: 0;
+        margin-top: 1px;
+      }
+    }
+
+    .notif-empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 60px 20px;
+      color: var(--app-text-tertiary);
+
+      ion-icon { font-size: 40px; }
+      p { font-size: var(--text-sm); margin: 0; }
+    }
+  }
+}
+
+/* ==========================================
+   CONTENT
+   ========================================== */
 .flat-content {
-  --background: var(--ion-color-background, #F5F5F5);
+  --background: var(--app-bg);
+  --padding-start: 0;
+  --padding-end: 0;
+
+  ion-refresher {
+    background: var(--app-bg);
+    ion-refresher-content { color: var(--app-text-secondary); }
+  }
 
   .list-container {
-    padding: 16px 20px 80px; /* 80px bottom padding para que el FAB no tape nada */
+    width: 100%;
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 16px 20px;
+    padding-bottom: calc(80px + env(safe-area-inset-bottom));
   }
-
-  .swipe-hint {
-    text-align: center;
-    font-size: 11px;
-    font-weight: 500;
-    color: var(--ion-color-step-400, #A0A0A0);
-    letter-spacing: 0.5px;
-    text-transform: lowercase;
-  }
-
-  .mt-24 { margin-top: 24px; }
 }
+
+/* ==========================================
+   ANIMACIONES
+   ========================================== */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+app-task-card,
+app-swipe-actions {
+  display: block;
+  animation: fadeInUp 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  opacity: 0;
+}
+
+app-swipe-actions:nth-child(1) { animation-delay: 0.05s; }
+app-swipe-actions:nth-child(2) { animation-delay: 0.1s; }
+app-swipe-actions:nth-child(3) { animation-delay: 0.15s; }
+app-swipe-actions:nth-child(4) { animation-delay: 0.2s; }
+app-swipe-actions:nth-child(5) { animation-delay: 0.25s; }
+app-swipe-actions:nth-child(6) { animation-delay: 0.3s; }

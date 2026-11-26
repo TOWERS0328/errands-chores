@@ -1,13 +1,207 @@
-<ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>create-task</ion-title>
-  </ion-toolbar>
-</ion-header>
+<ion-content class="create-task-content" [fullscreen]="true">
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">create-task</ion-title>
-    </ion-toolbar>
-  </ion-header>
+  <!-- HEADER -->
+  <div class="sheet-header">
+    <h2>{{ (isEditMode ? 'task.edit' : 'task.create') | translate }}</h2>
+    <ion-button fill="clear" (click)="dismiss()" [attr.aria-label]="'common.close' | translate">
+      <ion-icon slot="icon-only" name="close-outline"></ion-icon>
+    </ion-button>
+  </div>
+
+  <!-- PROGRESS LABEL -->
+  <p class="progress-label">{{ 'task.progress' | translate }}</p>
+
+  <!-- TIMELINE -->
+  <div class="timeline-progress">
+    <div class="timeline-track">
+
+      <!-- Paso 1: ¿Cuál es la tarea? -->
+      <div class="tl-step"
+           [class.tl-active]="currentStep === 0"
+           [class.tl-done]="isTitleDone() && currentStep > 0">
+        <div class="tl-indicator">
+          <div class="tl-dot">
+            <ion-icon name="checkmark" *ngIf="isTitleDone() && currentStep > 0"></ion-icon>
+            <div class="tl-dot-inner" *ngIf="!(isTitleDone() && currentStep > 0)"></div>
+          </div>
+          <div class="tl-line"></div>
+        </div>
+        <div class="tl-body">
+          <p class="tl-step-label">{{ 'task.step1' | translate }}</p>
+          <div class="tl-content-area" *ngIf="currentStep === 0 || isEditMode">
+            <form [formGroup]="taskForm">
+              <div class="input-box">
+                <ion-input
+                  formControlName="title"
+                  [placeholder]="'task.titlePh' | translate"
+                  [attr.aria-label]="'task.step1' | translate"
+                  maxlength="120"
+                  (keyup.enter)="isTitleDone() && !isEditMode && goToStep(1)">
+                </ion-input>
+              </div>
+              <div class="input-box description-box" *ngIf="isDescriptionVisible()">
+                <ion-textarea
+                  formControlName="description"
+                  [placeholder]="'task.descPh' | translate"
+                  [attr.aria-label]="'task.descPh' | translate"
+                  [autoGrow]="true"
+                  rows="2">
+                </ion-textarea>
+              </div>
+            </form>
+
+            <button
+              type="button"
+              class="tl-next-btn"
+              *ngIf="isTitleDone() && !isEditMode"
+              (click)="goToStep(1)">
+              {{ 'task.continue' | translate }}
+              <ion-icon name="arrow-forward-outline"></ion-icon>
+            </button>
+          </div>
+          <p class="tl-step-value" *ngIf="isTitleDone() && currentStep > 0 && !isEditMode">
+            {{ taskForm.get('title')?.value }}
+          </p>
+        </div>
+      </div>
+
+      <!-- Paso 2: Prioridad y fecha -->
+      <div class="tl-step"
+           [class.tl-active]="currentStep === 1"
+           [class.tl-done]="currentStep > 1"
+           [class.tl-locked]="currentStep < 1">
+        <div class="tl-indicator">
+          <div class="tl-dot">
+            <ion-icon name="checkmark" *ngIf="currentStep > 1"></ion-icon>
+            <div class="tl-dot-inner" *ngIf="currentStep <= 1"></div>
+          </div>
+          <div class="tl-line"></div>
+        </div>
+        <div class="tl-body">
+          <p class="tl-step-label">{{ 'task.step2' | translate }}</p>
+          <p class="tl-step-sub" *ngIf="currentStep === 1">{{ 'task.step2sub' | translate }}</p>
+
+          <div class="tl-content-area" *ngIf="currentStep >= 1">
+            <!-- Prioridad -->
+            <div class="priority-row" role="radiogroup">
+              <button type="button"
+                      *ngFor="let p of ['high', 'medium', 'low']"
+                      class="pri-btn {{ p }}"
+                      role="radio"
+                      [attr.aria-checked]="taskForm.get('priority')?.value === p"
+                      [class.selected]="taskForm.get('priority')?.value === p"
+                      (click)="selectPriority($any(p))">
+                <span class="pri-dot"></span>
+                {{ 'priority.' + p | translate }}
+              </button>
+            </div>
+
+            <!-- Fecha y hora -->
+            <div class="datetime-row">
+              <button type="button" class="action-outline-btn" (click)="selectDate()">
+                <ion-icon name="calendar-outline"></ion-icon>
+                <span>{{ dateLabel || (selectedDate | localDate:'dayShort') }}</span>
+              </button>
+              <button type="button" class="action-outline-btn" (click)="selectTime()">
+                <ion-icon name="time-outline"></ion-icon>
+                <span>{{ selectedDate | localDate:'time' }}</span>
+              </button>
+            </div>
+
+            <button type="button" class="tl-next-btn" *ngIf="currentStep === 1" (click)="goToStep(2)">
+              {{ 'task.continue' | translate }}
+              <ion-icon name="arrow-forward-outline"></ion-icon>
+            </button>
+          </div>
+
+          <p class="tl-step-value tl-step-value--locked" *ngIf="currentStep < 1">
+            {{ 'task.step2sub' | translate }}
+          </p>
+        </div>
+      </div>
+
+      <!-- Paso 3: Fotos y notas -->
+      <div class="tl-step tl-step-last"
+           [class.tl-active]="currentStep === 2"
+           [class.tl-done]="currentStep > 2"
+           [class.tl-locked]="currentStep < 2">
+        <div class="tl-indicator">
+          <div class="tl-dot">
+            <ion-icon name="checkmark" *ngIf="currentStep > 2"></ion-icon>
+            <div class="tl-dot-inner" *ngIf="currentStep <= 2"></div>
+          </div>
+          <div class="tl-line"></div>
+        </div>
+        <div class="tl-body">
+          <p class="tl-step-label">
+            {{ 'task.step3' | translate }}
+            <span class="tl-optional">{{ 'task.optional' | translate }}</span>
+          </p>
+          <div class="tl-content-area" *ngIf="currentStep >= 2">
+            <button type="button" class="action-outline-btn full-width" (click)="addPhotos()">
+              <ion-icon name="camera-outline"></ion-icon>
+              <span>{{ 'task.addPhotos' | translate }}</span>
+            </button>
+
+            <div class="photo-thumbnails" *ngIf="attachedPhotos.length > 0">
+              <div class="thumbnail" *ngFor="let photo of attachedPhotos; let i = index">
+                <img [src]="photo" [alt]="'task.attachedPhoto' | translate" />
+                <button type="button" class="remove-photo" (click)="removePhoto(i)" [attr.aria-label]="'task.removePhoto' | translate">
+                  <ion-icon name="close-circle"></ion-icon>
+                </button>
+              </div>
+            </div>
+          </div>
+          <p class="tl-step-value tl-step-value--locked" *ngIf="currentStep < 2">
+            {{ 'task.optionalExtras' | translate }}
+          </p>
+        </div>
+      </div>
+
+      <!-- Paso 4: Guardar -->
+      <div class="tl-step tl-step-last"
+           [class.tl-active]="currentStep >= 2"
+           [class.tl-locked]="currentStep < 2">
+        <div class="tl-indicator">
+          <div class="tl-dot">
+            <div class="tl-dot-inner"></div>
+          </div>
+        </div>
+        <div class="tl-body">
+          <p class="tl-step-label" [class.tl-locked-label]="currentStep < 2">{{ 'task.save' | translate }}</p>
+          <p class="tl-step-value" *ngIf="currentStep >= 2">
+            {{ priorityLabel }} · {{ dateLabel || (selectedDate | localDate:'dayShort') }} {{ selectedDate | localDate:'time' }}
+          </p>
+          <p class="tl-step-value tl-step-value--locked" *ngIf="currentStep < 2">
+            {{ 'task.almost' | translate }}
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- GUARDAR -->
+  <form [formGroup]="taskForm" (ngSubmit)="onSave()">
+    <ion-button
+      expand="block"
+      class="save-btn"
+      type="submit"
+      [disabled]="taskForm.invalid || currentStep < 2 || isSaving">
+      <ion-icon name="checkmark-outline" slot="start"></ion-icon>
+      {{ (isEditMode ? 'task.updateBtn' : 'task.saveBtn') | translate }}
+    </ion-button>
+  </form>
+
+  <ion-button
+    *ngIf="isEditMode && task?.completed"
+    expand="block"
+    fill="clear"
+    class="reopen-btn"
+    (click)="markAsPending()">
+    <ion-icon name="refresh-outline" slot="start"></ion-icon>
+    {{ 'task.markPending' | translate }}
+  </ion-button>
+
+  <div class="bottom-spacer"></div>
 </ion-content>
