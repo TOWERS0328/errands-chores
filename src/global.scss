@@ -24,6 +24,8 @@
 :root {
   /* Font */
   --ion-font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Roboto', 'Helvetica Neue', sans-serif;
+  /* Títulos grandes: fuente con carácter (empaquetada vía @fontsource, funciona offline) */
+  --font-display: 'Bricolage Grotesque Variable', var(--ion-font-family);
 
   /* Safe areas */
   --sat: env(safe-area-inset-top);
@@ -195,6 +197,28 @@ body {
 ion-content {
   --background: var(--app-bg);
   --color: var(--app-text);
+}
+
+/* Título grande de página (Inicio usa su propio encabezado) */
+.page-header {
+  padding: max(16px, env(safe-area-inset-top)) 20px 16px;
+}
+
+.page-title {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  color: var(--app-text);
+  margin: 0;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+
+.page-subtitle {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--app-text-tertiary);
+  margin: 4px 0 0;
 }
 
 ion-header.ion-no-border::after {

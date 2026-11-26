@@ -4,30 +4,6 @@
   --padding-end: 0;
 }
 
-/* ==========================================
-   HEADER
-   ========================================== */
-.stats-header {
-  padding: max(16px, env(safe-area-inset-top)) 20px 16px;
-
-  .page-title {
-    font-size: var(--text-2xl);
-    font-weight: 800;
-    color: var(--app-text);
-    margin: 0;
-    letter-spacing: -0.03em;
-    line-height: 1.2;
-  }
-
-  .page-subtitle {
-    font-size: var(--text-sm);
-    font-weight: 500;
-    color: var(--app-text-tertiary);
-    margin: 4px 0 0 0;
-    transition: color 0.4s ease;
-  }
-}
-
 .stats-wrapper {
   padding: 0 20px;
 }

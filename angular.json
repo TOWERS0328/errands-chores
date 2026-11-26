@@ -35,6 +35,7 @@
               }
             ],
             "styles": [
+              "node_modules/@fontsource-variable/bricolage-grotesque/index.css",
               "src/global.scss",
               "src/theme/variables.scss"
             ],
@@ -115,6 +116,7 @@
               }
             ],
             "styles": [
+              "node_modules/@fontsource-variable/bricolage-grotesque/index.css",
               "src/global.scss",
               "src/theme/variables.scss"
             ],

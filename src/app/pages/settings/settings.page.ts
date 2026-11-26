@@ -1,7 +1,7 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
-  IonHeader, IonToolbar, IonTitle, IonContent, IonIcon, IonList, IonItem, IonLabel, IonNote,
+  IonContent, IonIcon, IonList, IonItem, IonLabel, IonNote,
   ModalController, AlertController
 } from '@ionic/angular/standalone';
 import { ThemeService, AppTheme, ThemeConfig } from '../../core/services/theme';
@@ -30,7 +30,7 @@ interface SettingItem {
   standalone: true,
   imports: [
     CommonModule, TranslatePipe,
-    IonHeader, IonToolbar, IonTitle, IonContent, IonIcon, IonList, IonItem, IonLabel, IonNote
+    IonContent, IonIcon, IonList, IonItem, IonLabel, IonNote
   ]
 })
 export class SettingsPage implements OnInit {

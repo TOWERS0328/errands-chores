@@ -11,6 +11,7 @@
 | Almacenamiento | IndexedDB vía `@ionic/storage-angular` (tareas) + `localStorage` (preferencias) |
 | Idiomas | Español e inglés (detecta el idioma del navegador la primera vez) |
 | Temas | 5: Claro, Oscuro, Rosé, Bosque, Latte |
+| Tipografía | Títulos: Bricolage Grotesque (`--font-display`, empaquetada con @fontsource); texto: Inter |
 | APIs web | Notifications, Vibration, File input + Canvas (fotos), `beforeinstallprompt` |
 
 ## Estructura
