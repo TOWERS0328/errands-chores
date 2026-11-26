@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-11-26T22:24:29.235Z",
+        "reason": "Inter para el texto, decisión del autor; los títulos usan Bricolage Grotesque"
+      }
+    ]
+  }
+}
