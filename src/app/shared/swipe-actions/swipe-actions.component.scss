@@ -58,7 +58,8 @@
 .swipe-content {
   position: relative;
   border-radius: var(--radius-xl);
-  will-change: transform;
+  /* Sin will-change: en pantallas de alta densidad la capa propia recortaba medio píxel
+     del borde inferior de la tarjeta. El navegador la acelera solo mientras se mueve. */
 }
 
 @media (prefers-reduced-motion: reduce) {
