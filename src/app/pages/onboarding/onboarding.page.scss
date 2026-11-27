@@ -36,21 +36,13 @@
   margin-bottom: 28px;
 }
 
-.logo-bg {
-  width: 96px;
-  height: 96px;
-  border-radius: 28px; /* Squarcle */
-  background: var(--app-primary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 16px 40px rgba(var(--app-primary-rgb), 0.3);
-  transition: box-shadow 0.3s ease, background-color 0.3s ease;
-}
-
-.logo-icon {
-  font-size: 48px;
-  color: #FFFFFF;
+/* Logo de la app (el mismo del ícono instalado) */
+.logo-img {
+  display: block;
+  width: 112px;
+  height: 112px;
+  margin: 0 auto;
+  filter: drop-shadow(0 12px 28px rgba(83, 74, 183, 0.28));
 }
 
 .app-name {

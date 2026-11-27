@@ -101,7 +101,8 @@ export class NotificationService {
     const options: NotificationOptions = {
       body: this.language.translate('notif.reminderBody', { title: task.title }),
       icon: 'icons/icon-192x192.png',
-      badge: 'icons/icon-192x192.png',
+      // Silueta transparente: Android dibuja la insignia solo con el canal alfa
+      badge: 'icons/badge-96x96.png',
       tag: task.id,
       data: {
         taskId: task.id,
